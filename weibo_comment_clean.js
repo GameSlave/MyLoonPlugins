@@ -1,5 +1,28 @@
 // 2026-06-20 09:45
 
+// ===== SlackOff 补强：递归清理评论区身份标识 =====
+// 铁粉/钻粉 -> comment_badge；博主等头像角标 -> user.icons / user.badge
+const BADGE_FIELDS = ["comment_badge", "comment_badges", "badge", "badges", "badge_info", "badge_list", "user_badge", "icon_list"];
+function removeCommentBadges(node, parentKey) {
+  if (!node || typeof node !== "object") return;
+  if (Array.isArray(node)) {
+    for (let v of node) removeCommentBadges(v, parentKey);
+    return;
+  }
+  for (let k of Object.keys(node)) {
+    if (BADGE_FIELDS.indexOf(k) !== -1) {
+      delete node[k];
+      continue;
+    }
+    if ((k === "icons" || k === "icon") && (parentKey === "user" || parentKey === "author" || parentKey === "mblog_user")) {
+      delete node[k];
+      continue;
+    }
+    removeCommentBadges(node[k], k);
+  }
+}
+
+
 const url = $request.url;
 if (!$response) $done({});
 if (!$response.body) $done({});
@@ -1609,27 +1632,5 @@ function removeFeedAd(item) {
 function removeVoteInfo(item) {
   if (item?.page_info?.media_info?.vote_info) {
     delete item.page_info.media_info.vote_info;
-  }
-}
-
-// ===== SlackOff 补强：递归清理评论区身份标识 =====
-// 铁粉/钻粉 -> comment_badge；博主等头像角标 -> user.icons / user.badge
-const BADGE_FIELDS = ["comment_badge", "comment_badges", "badge", "badges", "badge_info", "badge_list", "user_badge", "icon_list"];
-function removeCommentBadges(node, parentKey) {
-  if (!node || typeof node !== "object") return;
-  if (Array.isArray(node)) {
-    for (let v of node) removeCommentBadges(v, parentKey);
-    return;
-  }
-  for (let k of Object.keys(node)) {
-    if (BADGE_FIELDS.indexOf(k) !== -1) {
-      delete node[k];
-      continue;
-    }
-    if ((k === "icons" || k === "icon") && (parentKey === "user" || parentKey === "author" || parentKey === "mblog_user")) {
-      delete node[k];
-      continue;
-    }
-    removeCommentBadges(node[k], k);
   }
 }
