@@ -1,11 +1,11 @@
 #!name=微博
 #!desc=随时随地刷纯粹的信息流。
-#!author=RuCu6[https://github.com/RuCu6], zmqcherish[https://github.com/zmqcherish], 阿维[https://github.com/GameSlave]
+#!author=RuCu6[https://github.com/RuCu6], zmqcherish[https://github.com/zmqcherish], SlackOff[https://github.com/GameSlave]
 #!icon=https://rucu6.pages.dev/Icons/app/weibo.png
 #!date=2026-12-05
 #!loon_version=3.5.1(978)
 
-# 修改说明：修改人 阿维，修改日期 2026-12-05；原插件日期 2026-08-30 10:10。
+# 修改说明：修改人 SlackOff，修改日期 2026-12-05；原插件日期 2026-08-30 10:10。
 # 在原插件基础上，仅新增 1 条 [Script] 规则（见下方「转发区广告」）。
 # 原插件过滤的是旧接口 /2/statuses/repost_timeline，
 # 新版微博详情页的「转发」列表走 /2/statuses/container_detail_forward，
