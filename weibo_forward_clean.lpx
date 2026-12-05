@@ -2,17 +2,17 @@
 #!desc=随时随地刷纯粹的信息流。
 #!author=RuCu6[https://github.com/RuCu6], zmqcherish[https://github.com/zmqcherish], SlackOff[https://github.com/GameSlave]
 #!icon=https://rucu6.pages.dev/Icons/app/weibo.png
-#!date=2026-12-05 16:26
+#!date=2026-12-05 16:32
 #!loon_version=3.5.1(978)
 
-# 修改说明：修改人 SlackOff，修改日期 2026-12-05 16:26；原插件日期 2026-08-30 10:10。
+# 修改说明：修改人 SlackOff，修改日期 2026-12-05 16:32；原插件日期 2026-08-30 10:10。
 # 在原插件基础上，仅新增 1 条 [Script] 规则（见下方「转发区广告」）。
 # 原插件过滤的是旧接口 /2/statuses/repost_timeline，
 # 新版微博详情页的「转发」列表走 /2/statuses/container_detail_forward，
 # 原插件未命中该接口，因此转发区广告会漏网。
 # 新规则复用社区公开脚本 weibo_ads.js，按 type === "forward" 白名单保留真实转发，
 # 其余广告、推广、卡片一并剔除。其余规则与原插件完全一致。
-# 2026-12-05 追加：评论区规则改用 weibo_comment_clean_v2.js（原脚本副本 + 用户对象白名单，清理铁粉/博主/会员等全部身份标识）。
+# 2026-12-05 追加：评论/详情/超话/首页信息流统一改用 weibo_comment_clean_v6.js（清理会员皇冠/铁粉/博主等身份标识，保留认证 V 头像标识）。
 
 [Rule]
 # 请求放行
@@ -67,23 +67,23 @@ request if ${url} ~= /^https:\/\/weibo\.com\/ttarticle\/x\/m\/aj\/(?:reward|uvea
 # 该脚本按 type === "forward" 白名单保留真实转发，剔除广告/推广卡片。
 # 2026-12-05 16:26：首页信息流 container_timeline 原走远程脚本（不清皇冠/等级组合标识），改由 v5 接管；转发区 repost_timeline 仍走远程脚本。
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/container_detail_forward\?/i then script("https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/weibo/weibo_ads.js") with tag="移除转发区广告(新版接口)", requires_body=true
-response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/container_timeline_topicpage\?/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v4.js") with tag="超话话题页去广告与身份标识", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/container_timeline_topicpage\?/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v6.js") with tag="超话话题页去广告与身份标识", requires_body=true
 
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/(?:checkin\/show|client\/publisher_list|push\/active)/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除首页推广", requires_body=true
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/groups\/allgroups\/v2\?/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除首页顶部标签", requires_body=true
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/(?:cardlist|page)/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除信息流广告", requires_body=true
-response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/comments\/build_comments\?/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v2.js") with tag="移除评论区广告与身份标识", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/comments\/build_comments\?/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v6.js") with tag="移除评论区广告与身份标识", requires_body=true
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/(?:container\/asyn|flowlist|flowpage)/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除个人微博详情页广告", requires_body=true
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/friendships\/(?:create|destroy)/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除关注、取消关注弹窗", requires_body=true
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/profile\/(?:container_timeline|dealatt|me|statuses\/tab|userinfo)/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除个人主页广告", requires_body=true
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/shproxy\/chaohua\/discovery\/searchactive\?/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除超话搜索页广告", requires_body=true
-response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:comments_expand_child|container_detail_comment)/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v2.js") with tag="移除评论区广告与身份标识", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:comments_expand_child|container_detail_comment)/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v6.js") with tag="移除评论区广告与身份标识", requires_body=true
 # 新版评论区混合接口：同样清理广告与铁粉/博主标识
-response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/(?:comments\/mix_comments|statuses\/container_detail_mix)\?/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v2.js") with tag="移除评论区广告与身份标识", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/(?:comments\/mix_comments|statuses\/container_detail_mix)\?/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v6.js") with tag="移除评论区广告与身份标识", requires_body=true
 # 旧接口转发区（保留原插件的 isAd 过滤）
-response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/container_detail\?/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v3.js") with tag="详情页去广告与身份标识", requires_body=true
-response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/container_timeline_topic(?:\_hot)?\?/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v4.js") with tag="超话tab页去广告与身份标识", requires_body=true
-response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/container_timeline(?!_topic(?:page)?)(?:\_hot|\_unread)?\?/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v5.js") with tag="首页信息流去广告与身份标识", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/container_detail\?/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v6.js") with tag="详情页去广告与身份标识", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/container_timeline_topic(?:\_hot)?\?/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v6.js") with tag="超话tab页去广告与身份标识", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/container_timeline(?!_topic(?:page)?)(?:\_hot|\_unread)?\?/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v6.js") with tag="首页信息流去广告与身份标识", requires_body=true
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:repost_timeline|unread_hot_timeline)/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除信息流广告", requires_body=true
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:extend|show)\?/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除微博详情页广告", requires_body=true
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/video\/(?:full_screen_stream|tiny_stream_mid_detail|tiny_stream_video_list)\?/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除视频流广告", requires_body=true
