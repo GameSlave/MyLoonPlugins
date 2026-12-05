@@ -2,10 +2,10 @@
 #!desc=随时随地刷纯粹的信息流。
 #!author=RuCu6[https://github.com/RuCu6], zmqcherish[https://github.com/zmqcherish], SlackOff[https://github.com/GameSlave]
 #!icon=https://rucu6.pages.dev/Icons/app/weibo.png
-#!date=2026-12-05 16:11
+#!date=2026-12-05 16:21
 #!loon_version=3.5.1(978)
 
-# 修改说明：修改人 SlackOff，修改日期 2026-12-05 16:11；原插件日期 2026-08-30 10:10。
+# 修改说明：修改人 SlackOff，修改日期 2026-12-05 16:21；原插件日期 2026-08-30 10:10。
 # 在原插件基础上，仅新增 1 条 [Script] 规则（见下方「转发区广告」）。
 # 原插件过滤的是旧接口 /2/statuses/repost_timeline，
 # 新版微博详情页的「转发」列表走 /2/statuses/container_detail_forward，
@@ -65,8 +65,9 @@ request if ${url} ~= /^https:\/\/weibo\.com\/ttarticle\/x\/m\/aj\/(?:reward|uvea
 # ===== 本次新增：转发区广告（新版接口）=====
 # 原插件未覆盖 /2/statuses/container_detail_forward，
 # 该脚本按 type === "forward" 白名单保留真实转发，剔除广告/推广卡片。
-# 2026-12-05 16:03：超话 container_timeline_topicpage 原脚本无对应处理分支（白跑），该脚本有明确过滤，已移交至此。
-response if ${url} ~= /^https:\/\/m?api\.weibo\.cn\/2\/statuses\/(?:container_detail_forward|container_timeline_topicpage)\?/i then script("https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/weibo/weibo_ads.js") with tag="移除转发区/超话话题页广告", requires_body=true
+# 2026-12-05 16:21：超话接口 container_timeline_topicpage / container_timeline_topic 改由 v4 脚本接管（原社区脚本与原脚本均不清用户身份标识）。
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/container_detail_forward\?/i then script("https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/weibo/weibo_ads.js") with tag="移除转发区广告(新版接口)", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/container_timeline_topicpage\?/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v4.js") with tag="超话话题页去广告与身份标识", requires_body=true
 
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/(?:checkin\/show|client\/publisher_list|push\/active)/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除首页推广", requires_body=true
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/groups\/allgroups\/v2\?/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除首页顶部标签", requires_body=true
@@ -81,7 +82,8 @@ response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:comments_expan
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/(?:comments\/mix_comments|statuses\/container_detail_mix)\?/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v2.js") with tag="移除评论区广告与身份标识", requires_body=true
 # 旧接口转发区（保留原插件的 isAd 过滤）
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/container_detail\?/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v3.js") with tag="详情页去广告与身份标识", requires_body=true
-response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:container_timeline(?!_topicpage)(?:_hot|_topic|_unread)?|repost_timeline|unread_hot_timeline)/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除信息流广告", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/container_timeline_topic(?:\_hot)?\?/i then script("https://raw.githubusercontent.com/GameSlave/loon-weibo-forward-clean/main/weibo_comment_clean_v4.js") with tag="超话tab页去广告与身份标识", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:container_timeline(?!_topic(?:page)?)(?:_hot|_unread)?|repost_timeline|unread_hot_timeline)/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除信息流广告", requires_body=true
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:extend|show)\?/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除微博详情页广告", requires_body=true
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/video\/(?:full_screen_stream|tiny_stream_mid_detail|tiny_stream_video_list)\?/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除视频流广告", requires_body=true
 response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/!\/huati\/discovery_home_bottom_channels\?/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除超话顶部标签", requires_body=true
