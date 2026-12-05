@@ -1,5 +1,5 @@
-#!name=微博(转发区净化版)
-#!desc=随时随地刷纯粹的信息流。已补强转发区广告过滤：覆盖新版 container_detail_forward 接口。
+#!name=微博
+#!desc=随时随地刷纯粹的信息流。
 #!author=RuCu6[https://github.com/RuCu6], zmqcherish[https://github.com/zmqcherish], 阿维[https://github.com/GameSlave]
 #!icon=https://rucu6.pages.dev/Icons/app/weibo.png
 #!date=2026-12-05
