@@ -1,25 +1,11 @@
-// 2026-12-07 18:44
-
-// ===== SlackOff 补强：清理身份标识与侵入式入口（白名单 + 定向删除） =====
-// 身份标识：只删会员皇冠/铁粉/博主等标识，认证 V 及其等级字段保留。
-//           保留 verified / verified_type / verified_reason / verified_type_ext / verified_level / user_credit，
-//           缺其中等级字段会导致红V(金V)被降级显示为黄V。
-// 入口清理：详情页 AI 浮动按钮（bottom_bar_dyna）、搜索页「问智搜」（finder header 的 picCard）、
-//           搜索结果页卡片「…」菜单与半屏底栏的「问智搜」、发现页热搜「猜你想搜」（cardlist 的 card_type 17/58）、
-//           评论区与详情页「听微博」（voice）。
-// 覆盖接口：container_detail(_comment|_mix) / container_timeline 系列 / /2/comments/* / finder /
-//           cardlist / comments_expand_child / container_asyn / flowlist / flowpage / profile/* / searchall。
-// v15 起评论区不再限定 build_comments 单一路径；v16 接管关注页与个人主页信息流；
-// v17 接管视频详情（tiny_stream_mid_detail）、视频流（flow_video_list）与视频评论区半屏
-// （comment_half_screen）。这三处同样在 status.bottom_bar_dyna.cell_item.ai_search 下发 AI 浮标，
-// 客户端进入评论区时复用该对象渲染，只清洗详情页无效。
-// v18 再多接四种下发源：poor_net（弱网缓存）、longtext_show_batch（长文）、
-//     video/flow_stream(_cache)（视频推荐流）、search/container_timeline（热门信息流），
-//     以覆盖“任意信息流进评论区”的浮标复用；并全局清理「解锁真爱粉徽章」赞赏分享条。
-// v19 接管 searchall（热搜/搜索结果页）：该接口的每条 data.bottom_bar_dyna.cell_item.ai_search
-//     会被详情页复用渲染浮标（热搜点进去时详情页不再重新下发底栏），此前该接口指向社区脚本，故清不掉；
-//     同时移除卡片「…」菜单里的「问智搜」（mblog_feed_back_menus 的 mblog_menu_type=ai_search_analysis）。
-// 注：credit 仍在 BADGE_FIELDS（用户等级皇冠），user_credit 已移出并加入白名单。
+// 2026-12-07 18:56  SlackOff
+//
+// 在原插件基础上做三类改动：
+//  1) 身份标识：白名单只保留 ID/昵称/头像/主页，另保留 verified* 与 user_credit；
+//     缺少 verified_type_ext / verified_level / user_credit 会把红V降级成黄V。
+//  2) AI 入口：删除任意层级的 ai_search* 节点与「问智搜」菜单项，覆盖评论/详情/信息流/视频/搜索页。
+//  3) 其他入口：「猜你想搜」（cardlist 17/58）、「听微博」（voice）、「解锁真爱粉徽章」（reward_*）。
+// 约定：AI 键名正则必须在文件开头定义，否则 const 未初始化会被 try/catch 吞掉而静默失效。
 const BADGE_FIELDS = ["comment_badge", "comment_badges", "badge", "badges", "badge_info", "badge_list", "user_badge", "icon_list", "icons", "icon", "icons_material", "membership", "member", "member_rank", "vip", "vip_type", "vip_level", "user_tag", "tag", "tags", "level", "credit", "screen_name_suffix_new", "screen_name_suffix", "name_suffix", "avatar_extend_info"];
 // AI 入口键名（必须定义在主流程调用之前，否则 const 未初始化会被 catch 吞掉，静默失效）
 // v15：由整串精确匹配改为前缀匹配，覆盖 ai_search_bar / ai_search_btn / ai_assistant_card 等变体；
@@ -1112,26 +1098,15 @@ if (url.includes("/interface/sdk/sdkad.php")) {
       }
       obj.pageHeader.data.items = newItems;
     }
-    if (obj?.detailInfo?.extend?.ai_search_share) {
-      // 底部智搜
-      delete obj.detailInfo.extend.ai_search_share;
-    }
     if (obj?.detailInfo?.extend?.follow_data) {
       // 关注弹窗
       delete obj.detailInfo.extend.follow_data;
-    }
-    if (obj?.detailInfo?.extend?.reward_info) {
-      // 赞赏信息
-      delete obj.detailInfo.extend.reward_info;
     }
     if (obj?.detailInfo?.extend?.sharecontent) {
       // 微信领红包
       delete obj.detailInfo.extend.sharecontent;
     }
-    if (obj?.detailInfo?.status?.reward_info) {
-      // 赞赏信息
-      delete obj.detailInfo.status.reward_info;
-    }
+    // ai_search_share / reward_info 已由全局 stripAiSearchButton、stripRewardBadge 处理，此处不再重复
     // ===== SlackOff 补强：详情页正文用户身份标识（会员皇冠/博主等）=====
     // 原脚本此分支未对用户对象做标识清理，正文作者的 mbtype/icons 会漏出，
     // 而 /2/statuses/show 分支有 removeFeedAd 会清理，故同一微博不同入口表现不一。
@@ -1707,18 +1682,11 @@ function removeVoteInfo(item) {
   }
 }
 
-// 移除「AI 智搜」入口（底栏按钮、浮动入口、评论区 AI 卡片等）
-// 已知字段：bottom_bar_dyna.cell_item.ai_search / detailInfo.extend.ai_search_share
-// v10：不再限定单一路径。v9 只删 bottom_bar_dyna.cell_item 下的 ai_search，实测按钮仍在，
-//      故改为全量键名匹配：任意层级、键名命中 AI 入口别名且值为对象的节点一律删除，
-//      以覆盖客户端换层级、换键名的情况。布尔/数字开关不删（避免把默认开启改成默认关闭）。
-//      注意 ai_search_share 为分享卡片，不匹配本正则，另在详情分支单独处理。
-//      正则常量 AI_ENTRANCE_KEY 定义在文件开头，避免 TDZ 静默失效。
-// 移除「解锁真爱粉徽章」赞赏/分享条（截图中的金币+微信+朋友圈+QQ+保存图片一排）
-// 抓包字段：detailInfo.status.reward_info 与 detailInfo.extend.reward_info 同时下发，
-// reward_summary = "解锁真爱粉徽章"，reward_icon = share_bottom_premiumonly.png。
-// 只删 reward_info 时客户端仍可依据 reward_exhibition_type / reward_scheme 重建该条，
-// 因此按 reward_* 前缀连同铁粉引导信息一并清理；不影响正文、图片、转发/评论/赞。
+// 移除「AI 智搜」浮标/入口：任意层级键名命中 AI_ENTRANCE_KEY 的节点删除
+// （已知字段：status.bottom_bar_dyna.cell_item.ai_search、extend.ai_search_config/ai_search_share）。
+// 布尔/数字开关置为关闭而不删除，避免客户端把「缺失」当成默认开启。
+// 移除「解锁真爱粉徽章」赞赏条：status/extend 下的 reward_* 与 loyal_fans_guide_info 全删。
+// 只删 reward_info 时客户端仍可凭 reward_exhibition_type / reward_scheme 重建该条。
 function stripRewardBadge(node, depth) {
   if (!node || typeof node !== "object" || depth > 20) return;
   if (Array.isArray(node)) {
