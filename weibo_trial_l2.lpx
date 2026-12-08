@@ -1,0 +1,127 @@
+#!name=微博 L2 合并试用版
+#!desc=试用版 L2：在 V19 主插件 + 20 条 QUIC/广告域名规则基础上，新增 AI 智搜预载拦截，并改用 weibo_comment_clean_v20.js：清理搜索页热搜广告位（ads_hotword）与视频流商品橱窗（shopwindow_cards/ad_semantic_brand）。
+#!author=RuCu6[https://github.com/RuCu6], zmqcherish[https://github.com/zmqcherish], SlackOff[https://github.com/GameSlave], 规则来源 Hey-sayiwanna
+#!icon=https://rucu6.pages.dev/Icons/app/weibo.png
+#!date=2026-12-08
+#!loon_version=3.5.1(978)
+#!tag=去广告,试用
+
+# ===== L2 试用说明 =====
+# 1. 本插件包含原 weibo_forward_clean.lpx 的全部 Rewrite / Script / MITM，并合并了广告规则。
+# 2. L2 新增：
+#    A) [Rewrite] 拦截 ai.s.weibo.com/api/chat/pm/preload.json（抓包 4 次/会话）；
+#    B) [Script] 改用 weibo_comment_clean_v20.js，删除搜索页 ads_hotword 广告热词；
+#    C) v20 删除视频流 extend_info.shopwindow_cards 与 ad_semantic_brand。
+# 3. 试用时请只启用本插件，先禁用 weibo_forward_clean.lpx、weibo_adblock_l1.lpx、weibo_trial_v19plus.lpx。
+# 4. 未加入默认进关注、频道锁定、热搜单列、轻享版等脚本级功能。
+# 5. 试用异常时停用本插件、重新启用原插件即可回滚。
+
+[Rule]
+# ===== 新增：QUIC 拦截（防止 HTTP/3 绕过 MITM）=====
+AND,((DOMAIN-SUFFIX,weibo.cn),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,weibo.com),(PROTOCOL,QUIC)),REJECT
+
+# ===== 新增：uve 系广告/监播（必须排在 uve.weibo.com DIRECT 之前）=====
+DOMAIN,adimg.uve.weibo.com,REJECT
+DOMAIN,adimg.vue.weibo.com,REJECT
+DOMAIN,fastimage.uve.weibo.com,REJECT
+DOMAIN,click.uve.weibo.com,REJECT
+DOMAIN,datacollection.uve.weibo.com,REJECT
+DOMAIN,preload-click.uve.weibo.com,REJECT
+DOMAIN,preload-impression.uve.weibo.com,REJECT
+
+# ===== 新增：其余广告/推广/监播域名 =====
+DOMAIN,spotlight.sinaimg.cn,REJECT
+DOMAIN-SUFFIX,api.touch-moblie.com,REJECT
+DOMAIN,zymo.mps.weibo.com,REJECT
+DOMAIN,alitui.weibo.com.cn,REJECT
+DOMAIN,wax.weibo.com,REJECT
+DOMAIN,wax.weibo.com.cn,REJECT
+DOMAIN,tui.weibo.com,REJECT
+DOMAIN,adpinpai.video.weibocdn.com,REJECT
+DOMAIN,game.weibo.com,REJECT
+DOMAIN,game.weibo.cn,REJECT
+DOMAIN,sbeacon.sina.com.cn,REJECT
+
+# ===== 原版规则：请求放行（已移至 REJECT 之后）=====
+DOMAIN-SUFFIX, uve.weibo.com, DIRECT
+
+# ===== 原版规则：请求拦截 =====
+# 微博开屏广告
+DOMAIN-SUFFIX, alitui.weibo.com, REJECT
+DOMAIN-SUFFIX, beacon.sina.com.cn, REJECT
+DOMAIN-SUFFIX, biz.weibo.com, REJECT
+DOMAIN, dns.weibo.cn, REJECT
+DOMAIN, huodong.weibo.cn, REJECT
+DOMAIN, sax.sina.com.cn, REJECT
+DOMAIN, saxn.sina.com.cn, REJECT
+DOMAIN, saxs.sina.com.cn, REJECT
+DOMAIN, u1.img.mobile.sina.cn, REJECT
+
+[Rewrite]
+# L2：AI 智搜预载（抓包 4 次/会话，单次约 20–27KB）
+request if ${url} ~= /^https:\/\/ai\.s\.weibo\.com\/api\/chat\/pm\/preload\.json/i then reject_dict(200)
+
+# 首页,签到,发布按钮,侧边栏,右上角红包,顶部标签页,侧边栏提醒,超话标签页悬浮,顶部直播
+request if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/(?:ug\/checkin\/list|push\/daily|push\/info)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/!\/live\/media_homelist\?/i then reject_dict(200)
+
+# 详情页,超话,评论区,看图界面,个人主页,我的页面,信息流,商品橱窗,视频流,视频号,视频调查,话题卡片
+request if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/comments\/bullet_screens\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/photo\/info\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:container_positive|push_info)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/vote\/get_vote_detail\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/!\/chaohua\/discovery\/home_bottom\/switch\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/!\/huati\/(?:discovery_home_bottom_getdotinfo|mobile_discovery_searchchange)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/!\/wbox\/\w+\/(?:home_bottom_modal|interest_category)/i then reject_dict(200)
+
+# 发现页,热门微博信息流,搜索列表,热搜提醒,猜你想搜,视频流红包
+request if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/search\/(?:container_discover|finder_nav_polling)\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/hot\/hours_spotlight\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/video\/redpacket\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/!\/(?:search\/finder_nav_polling|sug\/list\/finderchange|was\/finder\/searchbarchange)\?/i then reject_dict(200)
+
+# 视频页
+request if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/video\/tiny_video_info_show\?/i then reject_dict(200)
+
+# 开屏广告 //*.uve.weibo.com
+request if ${url} ~= /^https:\/\/bootrealtime\.uve\.weibo\.com\/v[23]\/ad\/realtime/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/(?:get-lbs-cell-info\.php|sdkconfig\.php)/i then reject_dict(200)
+
+# 微博长文章推广
+request if ${url} ~= /^https:\/\/card\.weibo\.com\/article\/m\/aj\/(?:reward|uvead)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/weibo\.com\/ttarticle\/x\/m\/aj\/(?:reward|uvead)/i then reject_dict(200)
+
+[Script]
+# 转发区（新版接口）：原插件未覆盖 container_detail_forward，weibo_ads.js 按 type === "forward" 白名单保留真实转发。
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/container_detail_forward\?/i then script("https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/weibo/weibo_ads.js") with tag="移除转发区广告(新版接口)", requires_body=true
+# 首页信息流 / 超话 tab（_topic、_topic_hot）/ 话题页（_topicpage、_topicpage_hot）合并为一条
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/container_timeline(?:_topic(?:page)?(?:_hot)?|_hot|_unread)?\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v20.js") with tag="信息流/超话/话题页去广告与身份标识", requires_body=true
+
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/(?:checkin\/show|client\/publisher_list|push\/active)/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除首页推广", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/groups\/allgroups\/v2\?/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除首页顶部标签", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/page(?:[?\/]|$)/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除信息流广告", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/cardlist(?:[?\/]|$)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v20.js") with tag="发现页热搜去广告与猜你想搜", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/(?:comments\/|statuses\/(?:comments_expand_child|container_detail_comment|container_detail_mix))/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v20.js") with tag="评论区去广告与AI入口清理", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/(?:container\/asyn|flowlist|flowpage)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v20.js") with tag="关注页信息流去广告与AI浮标", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/friendships\/(?:create|destroy)/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除关注、取消关注弹窗", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/profile\/(?:container_timeline|dealatt|me|statuses\/tab|userinfo)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v20.js") with tag="个人主页去广告与AI浮标", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/shproxy\/chaohua\/discovery\/searchactive\?/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除超话搜索页广告", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/container_detail\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v20.js") with tag="详情页去广告与身份标识", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:repost_timeline|unread_hot_timeline)/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除信息流广告", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:extend|show)\?/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除微博详情页广告", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/video\/(?:full_screen_stream|tiny_stream_video_list)\?/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除视频流广告", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/video\/(?:tiny_stream_mid_detail|flow_video_list|comment_half_screen|flow_stream|flow_stream_cache)\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v20.js") with tag="视频详情/视频流/视频评论区去AI浮标", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:poor_net|longtext_show_batch)\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v20.js") with tag="弱网缓存/长文去AI浮标与徽章条", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/!\/huati\/discovery_home_bottom_channels\?/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除超话顶部标签", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/direct_messages\/user_list\?/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除消息页列表广告", requires_body=true
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/messageflow\/notice\?/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除消息页提醒", requires_body=true
+# 发现页 / 热门信息流 / 搜索结果页（searchall）合并为一条
+response if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/(?:search\/(?:container_timeline|finder)|searchall)\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v20.js") with tag="发现/搜索页去广告与AI浮标", requires_body=true
+response if ${url} ~= /^https:\/\/bootpreload\.uve\.weibo\.com\/v[12]\/ad\/preload/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除开屏广告 preload", requires_body=true
+response if ${url} ~= /^https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkad\.php/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除开屏广告 sdkad", requires_body=true
+response if ${url} ~= /^https:\/\/wbapp\.uve\.weibo\.com\/(?:preload\/get_ad|wbapplua\/wbpullad\.lua)/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="移除开屏广告 wbapplua", requires_body=true
+response if ${url} ~= /^https:\/\/new\.vip\.weibo\.cn\/aj\/appicon\/list\?/i then script("https://github.com/ifflagged/Romeo/raw/main/Modules/JavaScript/rucu6/weibo/rucu6_weibo.js") with tag="会员图标", requires_body=true
+
+[MITM]
+hostname=*.weibo.cn, *.weibo.com, weibo.com
