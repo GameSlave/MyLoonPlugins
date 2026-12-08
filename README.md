@@ -19,7 +19,6 @@
 | `weibo_forward_clean.lpx` | 插件本体 |
 | `weibo_comment_clean_v22.js` | 当前使用的脚本 |
 
-历史版本已从仓库移除，但仍保留在 Git 提交记录中。
 
 ## 已知限制
 
