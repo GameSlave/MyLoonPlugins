@@ -17,7 +17,7 @@ https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_forward_cle
 - 清入口：评论、详情、信息流、视频、搜索页的 AI 浮标与「问智搜」；热搜「猜你想搜」；评论区「听微博」；详情页「解锁真爱粉徽章」赞赏条。
 - 拦请求：QUIC（防 HTTP/3 绕过 MITM）、微博私有 HTTPDNS、AI 智搜预载、任务中心/金币/红包弹窗、开屏广告、广告与监播域名。
 
-规则规模：**31 条 Rule + 28 条 Rewrite + 25 条 Script**。
+规则规模：**30 条 Rule + 24 条 Rewrite + 25 条 Script**。
 
 ## 文件
 
