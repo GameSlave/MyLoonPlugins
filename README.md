@@ -10,15 +10,25 @@
 - 清红点：未读数中的超话未读、红包、卡券、积分、借欠款等营销红点归零，真实消息未读保留。
 - 视频页：频道只留「推荐」，清空视频红包与右上角入口按钮。
 - 去推广：清除带广告特征的 `promotion` 落地页，以及 `tail_incentives`、`ad_info`。
-- 共 51 条规则（拦截 24 + 脚本 27），其中 11 条脚本规则用本仓库脚本。
 
 ## 文件
 
-| 文件 | 说明 |
-| --- | --- |
-| `weibo_forward_clean.lpx` | 插件本体 |
-| `weibo_comment_clean_v22.js` | 当前使用的脚本 |
+| 文件 | 大小 | 说明 |
+| --- | --- | --- |
+| `weibo_forward_clean.lpx` | 13.6 KB | 插件本体，51 条规则（拦截 24 + 脚本 27），其中 11 条脚本规则指向本仓库脚本 |
+| `weibo_comment_clean_v24.js` | 64.6 KB | 当前使用的脚本 |
+| `weibo_comment_clean_v22.js` | 80.9 KB | 上一版，保留作回滚与回归基线 |
 
+## v24：精简
+
+v24 与 v22 在行为上完全一致，只删冗余，未新增或修改任何过滤逻辑。
+
+- 删除 17 个死分支：这些接口在插件里已由 `rucu6_weibo.js` / `weibo_ads.js` 接管，本脚本的对应分支永远不会执行（`push/active`、`statuses/extend`、`statuses/show`、`repost_timeline`、`full_screen_stream`、`tiny_stream_video_list`、`groups/allgroups/v2`、`page`、`direct_messages/user_list`、`messageflow/notice`、`client/publisher_list`、`checkin/show`、`shproxy/chaohua/discovery/searchactive`、`huati/discovery_home_bottom_channels`、`appicon/list`、`ad/preload`、`wbapplua`）。
+- 删除仅被上述分支使用的 `itemMenusConfig` 配置表（29 行），折叠开屏专用包装层。
+- 去重：`darwin_tag_ad` 交由全局 `stripDarwinTagAd` 统一处理；`isAd` 的 8 个分支判定合并为常量集合；去掉 `removeCommentBadges` 未使用的参数。
+- 体积：80,853 → 64,608 字节（−20.1%），行数 2,055 → 1,658。
+
+验证方式：以插件真实路由筛出会进入本脚本的抓包请求，v24 与 v22 输出逐字节一致（135/135），另附 51 项功能与幂等断言、52 项插件结构审计，全部通过。
 
 ## 已知限制
 
