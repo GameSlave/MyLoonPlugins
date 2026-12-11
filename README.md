@@ -15,9 +15,13 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `weibo_forward_clean.lpx` | 插件本体，52 条规则（拦截 24 + 脚本 28），其中 12 条指向本仓库脚本 |
-| `weibo_comment_clean_v25.js` | 当前脚本 |
+| `weibo_forward_clean.lpx` | 插件本体，52 条规则（拦截 24 + 脚本 28），28 条脚本规则全部指向本仓库 |
+| `weibo_comment_clean_v25.js` | 主脚本：清标识、AI 入口、红点、视频频道、推广追踪 |
+| `rucu6_weibo.js` | 去广告主脚本（vendor 自 `ifflagged/Romeo`） |
+| `weibo_ads.js` | 转发区广告（vendor 自 `fmz200/wool_scripts`） |
 | `weibo_comment_clean_v24.js` | 上一版，可回滚 |
+
+28 条脚本规则全部由本仓库托管，不依赖任何第三方仓库；上游删库不影响本插件。
 
 ## 版本
 
