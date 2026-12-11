@@ -5,7 +5,7 @@
 ## 功能
 
 - 去广告：转发区、评论区、详情页、超话与话题页、首页/关注/个人主页信息流、发现页、搜索结果页、视频页。
-- 清标识：白名单只保留 ID、昵称、头像、主页，另保留认证 V 及 `verified_type_ext`／`verified_level`／`user_credit`（缺了会把红V降级成黄V）。
+- 清标识：会员与身份装饰字段（`mbtype`/`mbrank`/`svip`/`badge`/`icons`/昵称后缀）在全部接管接口上清理；用户对象另做白名单，只保留 ID、昵称、头像、主页，并保留认证 V 及 `verified_type_ext`／`verified_level`／`user_credit`（缺了会把红V降级成黄V）。
 - 清入口：评论、详情、信息流、视频、搜索页的 AI 浮标与「问智搜」；热搜「猜你想搜」；评论区「听微博」；详情页「解锁真爱粉徽章」赞赏条。
 - 清红点：未读数中的超话未读、红包、卡券、积分、借欠款等营销红点归零，真实消息未读保留。
 - 视频页：频道只留「推荐」，清空视频红包与右上角入口按钮。
@@ -15,26 +15,29 @@
 
 | 文件 | 大小 | 说明 |
 | --- | --- | --- |
-| `weibo_forward_clean.lpx` | 13.6 KB | 插件本体，51 条规则（拦截 24 + 脚本 27），其中 11 条脚本规则指向本仓库脚本 |
-| `weibo_comment_clean_v24.js` | 64.6 KB | 当前使用的脚本 |
-| `weibo_comment_clean_v22.js` | 80.9 KB | 上一版，保留作回滚与回归基线 |
+| `weibo_forward_clean.lpx` | 13.9 KB | 插件本体，52 条规则（拦截 24 + 脚本 28），其中 12 条脚本规则指向本仓库脚本 |
+| `weibo_comment_clean_v25.js` | 66.9 KB | 当前使用的脚本 |
+| `weibo_comment_clean_v24.js` | 64.6 KB | 上一版，保留作回滚与回归对照 |
+| `weibo_comment_clean_v22.js` | 80.9 KB | 更早版本，与 v24 行为等价，仅作历史留档 |
 
-## v24：精简
+## v25：修补会员标识遗漏
 
-v24 与 v22 在行为上完全一致，只删冗余，未新增或修改任何过滤逻辑。
+依据 346 抓包（129 会话、357 条响应）定位到两处漏点，均已实测确认：
 
-- 删除 17 个死分支：这些接口在插件里已由 `rucu6_weibo.js` / `weibo_ads.js` 接管，本脚本的对应分支永远不会执行（`push/active`、`statuses/extend`、`statuses/show`、`repost_timeline`、`full_screen_stream`、`tiny_stream_video_list`、`groups/allgroups/v2`、`page`、`direct_messages/user_list`、`messageflow/notice`、`client/publisher_list`、`checkin/show`、`shproxy/chaohua/discovery/searchactive`、`huati/discovery_home_bottom_channels`、`appicon/list`、`ad/preload`、`wbapplua`）。
-- 删除仅被上述分支使用的 `itemMenusConfig` 配置表（29 行），折叠开屏专用包装层。
-- 去重：`darwin_tag_ad` 交由全局 `stripDarwinTagAd` 统一处理；`isAd` 的 8 个分支判定合并为常量集合；去掉 `removeCommentBadges` 未使用的参数。
-- 体积：80,853 → 64,608 字节（−20.1%），行数 2,055 → 1,658。
+1. **搜索/视频/长文接口未清会员字段**。`/2/search/finder`、`/2/search/container_timeline`、`/2/video/flow_stream`、`/2/statuses/longtext_show_batch` 此前不走用户白名单，`user.mbtype`、`mbrank`、`svip`、`badge`、`icons` 与昵称后缀 `screen_name_suffix_new` 原样下发；且搜索页的用户对象嵌在 `channelInfo.channels[].payload.items[]` 与 `items[].items[]` 里，逐层循环覆盖不到。现改为全接口「窄口径」清理：只删会员与身份装饰字段，不动 `level`、`tag`、`icon` 这类可能承载功能的字段，也不做白名单裁剪。
+2. **`/2/users/show` 从未被接管**（插件里没有对应规则），个人主页与热点卡片作者头像旁的皇冠直接漏出。现已新增规则，只删会员字段，保留简介、粉丝数、认证信息、IP 属地等主页必需字段。
 
-验证方式：以插件真实路由筛出会进入本脚本的抓包请求，v24 与 v22 输出逐字节一致（135/135），另附 51 项功能与幂等断言、52 项插件结构审计，全部通过。
+验证：153 条会进入本脚本的抓包响应中，v25 处理后会员字段残留 **0**，而 v24 在同一批数据上残留 58 条；v25 与 v24 的全部差异经逐字段核对，100% 落在会员字段内，无连带修改。
+
+## v24：精简（行为不变）
+
+删除 17 个死分支（这些接口在本插件里已由 `rucu6_weibo.js` / `weibo_ads.js` 接管，本脚本对应分支永不执行）、`itemMenusConfig` 配置表与开屏包装层，体积 80,853 → 64,608 字节。等价性以插件真实路由筛出的 135 条响应逐字节比对确认。
 
 ## 已知限制
 
-- 图片详情页图片下方的「微信／朋友圈／QQ／保存图片」图标由 App 本地渲染，抓包中不存在对应字段，改包无法移除。
+- 图片详情页图片下方的「微信／朋友圈／QQ／保存图片」那一排图标由 App 本地渲染，抓包中不存在对应字段，改包无法移除。
+- 分享面板 `/2/client/sharetype` 已抓到（3,575 字节，15 个场景模块），但每个元素只有 `type` 与 `option` 两个数字，全部字符串值仅 `分享到`／`Share`，没有渠道名称或图标；无法据此定位微信/QQ 项，故不处理。
 - 底栏「视频」tab 为客户端固定入口，插件无法隐藏；视频页内的频道可以裁剪，但底栏图标仍在。
-- 分享面板 `/2/client/sharetype` 的响应只有 `type` 与 `option`，没有名称或图标字段，无法确定 `type` 与实际渠道的对应关系，故不处理。按猜测裁剪会使面板缺项，已撤回。
 - 未采用 `/2/client/abserver_list` 批量关闭 AB 开关的方案：一次改动 343 项会牵连首页框架配置，风险高于收益。
 
 ## 说明
