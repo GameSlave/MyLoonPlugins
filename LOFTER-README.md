@@ -18,7 +18,7 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `lofter_ads.lpx` | Loon 插件本体（`[Rule]` 2 条 + `[Script]` 8 条 + `[MITM]`） |
+| `lofter_ads.lpx` | Loon 插件本体（`[Rule]` 2 条 + `[Script]` 8 条 + `[MITM]`，含 `#!icon` 官方图标） |
 | `lofter_startup_conf.js` | 广告配置：摘掉全部 STARTUP 开屏广告位（**开屏的根本解法**） |
 | `lofter_ad_block.js` | 广告拉取接口（含开屏预加载 `madr_pre`）返回「无填充」结构 |
 | `lofter_tab_config.js` | 首页频道栏：摘掉「破次元」频道 |
@@ -31,7 +31,7 @@
 回放验证（脚本在仓库外的本地 `.workbuddy/loft/` 下）：
 
 ```
-node .workbuddy/loft/replay.js       # 前两份抓包 + lpx 静态校验，319 项
+node .workbuddy/loft/replay.js       # 前两份抓包 + lpx 静态校验，325 项
 node .workbuddy/loft/check354.js     # 第三份抓包（入口裁剪），26 项
 node .workbuddy/loft/check_store.js  # 精选专区注入，12 项
 ```
@@ -192,6 +192,24 @@ div.card > [ 图标,
    旧的开屏素材，第二次冷启动即消失。
 5. 核对四处：首页频道栏无「破次元」、首页无虚拟恋人悬浮入口、「我的」页入口为 5 个、
    书城「精选专区」顶部无会员卡片。
+
+### 插件头（精简版）
+
+```
+#!name=LOFTER
+#!desc=去开屏与信息流广告，精简「我的」页和破次元、精选专区入口。
+#!author=SlackOff[https://github.com/GameSlave]
+#!icon=https://imglf0.lf127.net/…/…?imageView      # 官网 apple-touch-icon（114×114 PNG）
+#!date=2026-12-12 16:40
+#!loon_version=3.5.1(978)
+```
+
+- 图标取自 LOFTER 官网 `<link rel="apple-touch-icon">`（`imglf0.lf127.net`，官方 CDN，
+  无 Referer 亦可直取，`content-type: image/png`）。站点另有两个 57×57 / 72×72 的版本，
+  这里用 114×114 以免列表里发虚。
+- 之所以只保留 `#!name/desc/author/icon/date/loon_version` 六个字段：Loon 的插件详情页
+  会原样展示这些头字段，长篇「抓包依据」写在文件里只会把详情页撑满。所有分析内容已收录
+  在本 README，插件体内只留一行指向文档的注释。
 
 ## 注意
 
