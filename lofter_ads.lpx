@@ -1,17 +1,18 @@
 #!name=LOFTER
-#!desc=去掉 LOFTER 的开屏、信息流与横幅广告，摘掉破次元恋人入口，并精简「我的」页面。
+#!desc=去掉 LOFTER 的开屏、信息流与横幅广告，摘掉破次元恋人入口、精选专区会员入口，并精简「我的」页面。
 #!author=SlackOff[https://github.com/GameSlave]
-#!date=2026-12-12 16:30
+#!date=2026-12-12 16:35
 #!loon_version=3.5.1(978)
 
-# 修改说明：作者 SlackOff，建立 2026-12-12 15:40；16:05 增补开屏与「我的」页；16:30 增补首页破次元恋人入口。
+# 修改说明：作者 SlackOff，建立 2026-12-12 15:40；16:05 增补开屏与「我的」页；16:30 增补首页破次元恋人入口；16:35 增补精选专区会员卡片。
 # 抓包依据：2026-12-12 三次 LOFTER iOS 8.3.78 抓包（245 + 549 + 99 条请求）。
 #   广告下发：ad.lofter.com/v1.1/yitou/{madrs,madrs_sdk,madrs_api,madr_pre}；
 #   广告配置：ad.lofter.com/v1.1/yitou/madr_conf（含 75 个 STARTUP 开屏竞价位）；
 #   首页频道：api.lofter.com/v1.1/tabConfig.api（8 个频道，含「破次元」）；
 #   首页配置：api.lofter.com/v1.1/usercounts.api 与 configs.api（pveEntry 悬浮入口）；
-#   「我的」页：api.lofter.com/v1.1/meInfo.api（myApps 19 个入口）。
-# 规则构成：共 9 条（[Rule] 2 + [Script] 7，其中 pveEntry 一个脚本挂两条规则），6 个脚本全部指向本仓库根目录。
+#   「我的」页：api.lofter.com/v1.1/meInfo.api（myApps 19 个入口）；
+#   书城「精选专区」：www.lofter.com/front/membership/store-vip（H5，会员卡片由前端渲染）。
+# 规则构成：共 10 条（[Rule] 2 + [Script] 8），7 个脚本全部指向本仓库根目录。
 # 去广告覆盖：STARTUP/1（开屏，含各 SDK 竞价位）、GLOBAL/10000（全局吸边）、
 #   EXPLOREBANNER/10006（领域横幅）、EXPLOREFEEDNATIVE/10001,10002,10010,10011,10017,10024。
 # 不动的部分：书店/探索推荐流、排行榜、/statistics 埋点，以及奖励视频等业务接口。
@@ -36,6 +37,8 @@ response if ${url} ~= /^https:\/\/api\.lofter\.com\/v1\.1\/tabConfig\.api/i then
 # 首页悬浮入口：usercounts.api（type 3）与 configs.api（type 0）里的 pveEntry
 response if ${url} ~= /^https:\/\/api\.lofter\.com\/v1\.1\/usercounts\.api/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_pve_entry.js") with tag="LOFTER 去破次元恋人入口", requires_body=true
 response if ${url} ~= /^https:\/\/api\.lofter\.com\/v1\.1\/configs\.api/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_pve_entry.js") with tag="LOFTER 去破次元恋人入口", requires_body=true
+# 书城「精选专区」H5：隐藏页内的「精选专区会员」卡片（会员入口，前端渲染，注入隐藏）
+response if ${url} ~= /^https:\/\/www\.lofter\.com\/front\/membership\/store-vip(?:[\/?#]|$)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_store_vip_clean.js") with tag="LOFTER 精选专区去会员入口", requires_body=true
 
 [MITM]
-hostname=ad.lofter.com, api.lofter.com
+hostname=ad.lofter.com, api.lofter.com, www.lofter.com
