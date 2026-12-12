@@ -1,0 +1,34 @@
+#!name=LOFTER
+#!desc=去掉 LOFTER 的开屏、信息流与横幅广告，并精简「我的」页面。
+#!author=SlackOff[https://github.com/GameSlave]
+#!date=2026-12-12 16:05
+#!loon_version=3.5.1(978)
+
+# 修改说明：作者 SlackOff，建立 2026-12-12 15:40，2026-12-12 16:05 增补开屏与「我的」页。
+# 抓包依据：2026-12-12 两次 LOFTER iOS 8.3.78 全量抓包（245 + 549 条请求）。
+#   广告下发：ad.lofter.com/v1.1/yitou/{madrs,madrs_sdk,madrs_api,madr_pre}；
+#   广告配置：ad.lofter.com/v1.1/yitou/madr_conf（含 75 个 STARTUP 开屏竞价位）；
+#   「我的」页：api.lofter.com/v1.1/meInfo.api（myApps 19 个入口）。
+# 规则构成：共 6 条（[Rule] 2 + [Script] 4），脚本全部指向本仓库根目录。
+# 去广告覆盖：STARTUP/1（开屏，含各 SDK 竞价位）、GLOBAL/10000（全局吸边）、
+#   EXPLOREBANNER/10006（领域横幅）、EXPLOREFEEDNATIVE/10001,10002,10010,10011,10017,10024。
+# 不动的部分：书店/探索推荐流、排行榜、/statistics 埋点，以及奖励视频等业务接口。
+
+[Rule]
+# 广告曝光/点击监测（易转），不参与广告下发，直接丢弃
+DOMAIN-SUFFIX, ad.mh.163.com, REJECT
+# 网易移动广告效果上报（MAM），仅上报指标；如需保留统计可删掉这一行
+DOMAIN-SUFFIX, mam.netease.com, REJECT
+
+[Script]
+# 广告配置：摘掉所有 SDK 的 STARTUP 开屏广告位（开屏广告的根本解法）
+response if ${url} ~= /^https:\/\/ad\.lofter\.com\/v1\.1\/yitou\/madr_conf/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_startup_conf.js") with tag="LOFTER 摘除开屏广告位", requires_body=true
+# 广告填充：常规 / 多 SDK 竞价 / 直客 / 开屏预加载，一律返回无填充
+response if ${url} ~= /^https:\/\/ad\.lofter\.com\/v1\.1\/yitou\/(?:madrs|madr_pre)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_ad_block.js") with tag="LOFTER 广告请求置空", requires_body=true
+# 我的页面：只留实用入口，去推广/游戏/电商入口与运营卡片
+response if ${url} ~= /^https:\/\/api\.lofter\.com\/v1\.1\/meInfo\.api/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_mine_slim.js") with tag="LOFTER 精简我的页面", requires_body=true
+# 纸片人（PVE）开屏视频：置为已过期且无素材，保留字段结构
+response if ${url} ~= /^https:\/\/api\.lofter\.com\/tango\/config\/list\/pub/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_pve_splash.js") with tag="LOFTER 纸片人开屏视频", requires_body=true
+
+[MITM]
+hostname=ad.lofter.com, api.lofter.com
