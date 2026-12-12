@@ -1,11 +1,11 @@
 #!name=微博
 #!desc=随时随地刷纯粹的信息流。
-#!author=RuCu6[https://github.com/RuCu6], zmqcherish[https://github.com/zmqcherish], SlackOff[https://github.com/GameSlave]
+#!author=RuCu6[https://github.com/RuCu6], zmqcherish[https://github.com/zmqcherish], 𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
 #!icon=https://rucu6.pages.dev/Icons/app/weibo.png
-#!date=2026-12-11 19:11
+#!date=2026-12-12 19:10
 #!loon_version=3.5.1(978)
 
-# 修改说明：修改人 SlackOff，修改日期 2026-12-11 19:11；原插件 2026-08-30 10:10。
+# 修改说明：修改人 𝗕𝗘𝗔𝗥𝗖𝗨𝗕，修改日期 2026-12-12 19:10；原插件 2026-08-30 10:10。
 # 规则构成：共 52 条（[Rewrite] 24 + [Script] 28），28 条脚本规则全部指向本仓库。
 # 外部依赖已 vendor：rucu6_weibo.js（原 ifflagged/Romeo）、weibo_ads.js（原 fmz200/wool_scripts）
 #   已镜像到本仓库根目录，不再依赖任何第三方仓库，对方删库不影响本插件。
