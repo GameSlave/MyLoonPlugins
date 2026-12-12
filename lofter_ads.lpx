@@ -31,7 +31,7 @@ response if ${url} ~= /^https:\/\/ad\.lofter\.com\/v1\.1\/yitou\/(?:madrs|madr_p
 response if ${url} ~= /^https:\/\/api\.lofter\.com\/v1\.1\/meInfo\.api/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_mine_slim.js") with tag="LOFTER 精简我的页面", requires_body=true
 # 纸片人（PVE）开屏视频：置为已过期且无素材，保留字段结构
 response if ${url} ~= /^https:\/\/api\.lofter\.com\/tango\/config\/list\/pub/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_pve_splash.js") with tag="LOFTER 纸片人开屏视频", requires_body=true
-# 首页频道栅：摘掉「破次元」频道（即破次元恋人 H5 入口）
+# 首页频道栏：摘掉「破次元」频道（即破次元恋人 H5 入口）
 response if ${url} ~= /^https:\/\/api\.lofter\.com\/v1\.1\/tabConfig\.api/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_tab_config.js") with tag="LOFTER 摘掉破次元频道", requires_body=true
 # 首页悬浮入口：usercounts.api（type 3）与 configs.api（type 0）里的 pveEntry
 response if ${url} ~= /^https:\/\/api\.lofter\.com\/v1\.1\/usercounts\.api/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_pve_entry.js") with tag="LOFTER 去破次元恋人入口", requires_body=true
