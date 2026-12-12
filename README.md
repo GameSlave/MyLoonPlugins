@@ -81,7 +81,7 @@
 
 | 模块 | 抓手 | 表现 |
 | --- | --- | --- |
-| 开屏 | `madr_conf` 掎掉 75 个 STARTUP 广告位 + 四条填充接口置空 | 开屏不再出创意（配置层 + 响应层双保险） |
+| 开屏 | `madr_conf` 摘掉 75 个 STARTUP 广告位 + 四条填充接口置空 | 开屏不再出创意（配置层 + 响应层双保险） |
 | 发现/话题页广告 | `madrs` / `madrs_sdk` / `madrs_api` / `madr_pre` 返回无填充 | 信息流、领域横幅、吸边位不渲染 |
 | 破次元恋人 | `tabConfig.api` 删频道 + `usercounts.api`／`configs.api` 的 `pveEntry` 置 null | 首页频道栏少一个，悬浮入口消失 |
 | 挑战 | `newTag.api` 的 `challengeTagVO` 置 null | 「挑战」入口卡不再渲染 |
@@ -91,7 +91,7 @@
 
 ### 四条与常识不同的结论
 
-1. 开屏不是一条接口，而是一份配置——必须从 `madr_conf` 里掎掉 75 个 STARTUP 广告位，只挡拉取接口挡不住穿山甲。
+1. 开屏不是一条接口，而是一份配置——必须从 `madr_conf` 里摘掉 75 个 STARTUP 广告位，只挡拉取接口挡不住穿山甲。
 2. 首页与「我的」页的入口都由配置下发，按字段裁剪即可，不必逐页屏蔽；「挑战」入口也只是一个字段（`newTag.api` 的 `challengeTagVO`）。
 3. 底栏「书城」实为会员商城 H5，会员卡片由前端 bundle 渲染，接口里没有对应字段，只能页面层隐藏。
 4. 书城刷新弹「网络错误」不是插件引起的：前端仍在调已下线的 `recommend/bookStoreRank.json`（2026-11-27 起 404），而该 H5 的请求封装对任何失败都弹同一句 toast。解法是请求侧直接合成 `code=0` 的响应，连请求都不发出去。
@@ -103,9 +103,9 @@
 | 文件 | 说明 |
 | --- | --- |
 | `lofter_ads.lpx` | 插件本体，12 条规则（域名拦截 2 + 脚本 10，其中 1 条为请求侧） |
-| `lofter_startup_conf.js` | 广告配置：掎掉全部 STARTUP 开屏广告位（开屏的根本解法） |
+| `lofter_startup_conf.js` | 广告配置：摘掉全部 STARTUP 开屏广告位（开屏的根本解法） |
 | `lofter_ad_block.js` | 四条广告拉取接口（含开屏预加载）返回「无填充」 |
-| `lofter_tab_config.js` | 首页频道栏：掎掉「破次元」频道 |
+| `lofter_tab_config.js` | 首页频道栏：摘掉「破次元」频道 |
 | `lofter_pve_entry.js` | 首页悬浮入口：`usercounts.api`／`configs.api` 的 `pveEntry` 置空 |
 | `lofter_tag_challenge.js` | 「挑战」入口：`newTag.api` 的 `challengeTagVO` 置 null |
 | `lofter_store_vip_clean.js` | 书城「精选专区」H5：隐藏「精选专区会员」卡片 |
@@ -119,7 +119,7 @@
 - 「挑战」目前只覆盖 `newTag.api` 这个字段；若官方另开接口下发挑战卡，需要在对应接口里补。
 - 书城补位返回的是空 `list`，不伪造榜单内容；榜单本身由新接口 `newapi/bookstore/rank/home` 提供。
 - 精选专区靠页面文案「精选专区会员」定位，官方改文案即失效，届时改脚本里的 `T` 常量。
-- 穿山甲者硬编码开屏位则不读配置，摘配置只能减少不能归零；彻底屏蔽需封 `*.pangle*.com`，代价是影响其它 App 的激励视频，本插件不做。
+- 穿山甲若硬编码开屏位则不读配置，摘配置只能减少不能归零；彻底屏蔽需封 `*.pangle*.com`，代价是影响其它 App 的激励视频，本插件不做。
 - TapADN（`adn.tapapis.cn`）竞价响应为 `tap_cryptor` 加密体，无法改写，插件不对它做断言。
 - 仍未覆盖「首页关注/推荐」时间线（四次抓包都没进首页信息流）。
 
