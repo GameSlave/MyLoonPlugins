@@ -1,11 +1,10 @@
 #!name=网易云音乐去广告
-#!desc=过滤网易云音乐广告，自定义底部/顶部 Tab
+#!desc=过滤网易云音乐广告。
 #!openUrl=https://apps.apple.com/app/id590338362
 #!author=Yu9191[https://github.com/Yu9191]
 #!tag=去广告
 #!system=ios
 #!loon_version=3.5.1(978)
-#!homepage=https://github.com/Yu9191/NeteasemusicAd
 #!icon=https://raw.githubusercontent.com/buyikun/myown/main/icon/NetEase_Music.png
 #!date=2026-11-25 00:00:00
 
