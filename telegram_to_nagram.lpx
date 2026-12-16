@@ -1,11 +1,12 @@
-#!name=Telegram 重定向到 Nagram
-#!desc=拦截 t.me / telegram.me / telegram.dog 链接，以 302 跳转到 Nagram 专属深链 nagram://，让链接始终由 Nagram 打开，而不是官方 Telegram 或网页预览。需 Loon 3.5.1(978) 及以上并开启 MITM。
+#!name=Telegram 重定向
+#!desc=让聊天更自由。
 #!author=𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
+#!icon=https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/telegram_nagram_icon.png
 #!tag=功能增强,Telegram
 #!system=iOS,iPadOS,macOS
 #!system_version=15
 #!loon_version=3.5.1(978)
-#!date=2026-12-16 10:15
+#!date=2026-12-16 10:22
 #!type=normal
 
 # 源码依据、链接映射与安装说明见本仓库 README.md

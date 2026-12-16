@@ -1,6 +1,6 @@
 # MyLoonPlugins
 
-个人自用的 [Loon](https://loon.com.cn) 插件集合，目前收录三个：**微博**、**LOFTER**、**Telegram 链接转 Nagram**。
+个人自用的 [Loon](https://loon.com.cn) 插件集合，目前收录三个：**微博**、**LOFTER**、**Telegram 重定向**。
 三个插件都不依赖第三方仓库，全部脚本镜像在本仓库根目录（`telegram_to_nagram.lpx` 为纯规则，无脚本），上游删库不影响使用。
 
 非官方作品，仅覆盖本人实测可见的广告位与入口；微博、LOFTER 客户端改版后可能失效。
@@ -11,7 +11,7 @@
 | --- | --- | --- | --- | --- |
 | 微博 | 去广告、清会员与身份标识、清 AI 入口与营销红点 | `weibo_forward_clean.lpx` | 域名拦截 27 + 请求改写 24 + 脚本 28 = 79 | 本文「微博」 |
 | LOFTER | 去开屏与信息流广告、去「破次元」「精选专区」入口、精简「我的」页、补位书城失效接口 | `lofter_ads.lpx` | 域名拦截 2 + 脚本 9 = 11 | 本文「LOFTER」 |
-| Telegram → Nagram | 把 t.me 等 Telegram 链接 302 到 `nagram://` 深链，始终由 Nagram 打开 | `telegram_to_nagram.lpx` | 请求重定向 24（无脚本） | 本文「Telegram → Nagram」 |
+| Telegram 重定向 | 把 t.me 等 Telegram 链接 302 到 `nagram://` 深链，始终由 Nagram 打开 | `telegram_to_nagram.lpx` | 请求重定向 24（无脚本） | 本文「Telegram 重定向」 |
 
 ## 安装
 
@@ -20,9 +20,9 @@
 1. Loon → 配置 → 插件 → 添加，粘贴对应 `.lpx` 的 raw 地址：
 
    ```
-   微博              https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_forward_clean.lpx
-   LOFTER            https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_ads.lpx
-   Telegram→Nagram  https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/telegram_to_nagram.lpx
+   微博             https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_forward_clean.lpx
+   LOFTER           https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_ads.lpx
+   Telegram 重定向  https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/telegram_to_nagram.lpx
    ```
 
 2. 在插件列表点一次「更新」。本仓库改动频繁，首次添加后建议手动更新，避开 raw 缓存。
@@ -32,7 +32,7 @@
    | --- | --- |
    | 微博 | `*.weibo.cn, *.weibo.com, weibo.com` |
    | LOFTER | `ad.lofter.com, api.lofter.com, www.lofter.com` |
-   | Telegram → Nagram | `t.me, telegram.me, telegram.dog, www.t.me, www.telegram.me, www.telegram.dog` |
+   | Telegram 重定向 | `t.me, telegram.me, telegram.dog, www.t.me, www.telegram.me, www.telegram.dog` |
 
 4. 杀掉 App 进程冷启动。LOFTER 第一次冷启动若仍有开屏，是客户端本地素材缓存（`cacheSize:5`），第二次即消失。
 5. 看 Loon 日志确认规则命中；无日志多半是 MITM 未生效，而不是规则失效。
@@ -124,9 +124,9 @@
 - TapADN（`adn.tapapis.cn`）竞价响应为 `tap_cryptor` 加密体，无法改写，插件不对它做断言。
 - 仍未覆盖「首页关注/推荐」时间线（四次抓包都没进首页信息流）。
 
-## Telegram → Nagram
+## Telegram 重定向
 
-把 `t.me` / `telegram.me` / `telegram.dog` 链接（含 `www.` 前缀）以 302 跳到 Nagram 自己的深链，点击链接不再进官方 Telegram 或网页预览。
+把 `t.me` / `telegram.me` / `telegram.dog` 链接（含 `www.` 前缀）以 302 跳到 Nagram 自己的深链，点击链接不再进官方 Telegram 或网页预览。插件描述：**让聊天更自由。**
 
 ### 原理
 
@@ -151,6 +151,7 @@
 | 文件 | 说明 |
 | --- | --- |
 | `telegram_to_nagram.lpx` | 插件本体，24 条请求重定向规则，无脚本 |
+| `telegram_nagram_icon.png` | 插件图标：Nagram 深色图标（蓝色 N），以 Nagram-iOS 的 Black 图标为底改色 |
 
 ### 已知边界
 
@@ -171,6 +172,7 @@
 ## 致谢
 
 微博插件源自 RuCu6、zmqcherish，部分脚本镜像自 fmz200 的 `wool_scripts`。感谢三位的原始工作。
+`telegram_nagram_icon.png` 以 [NextAlone/Nagram-iOS](https://github.com/NextAlone/Nagram-iOS) 仓库的 Nagram Black 图标为底改色（蓝色 N），原图标版权归 Nagram 作者所有。
 
 ## 免责
 
