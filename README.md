@@ -1,30 +1,52 @@
+<div align="center">
+
 # MyLoonPlugins
 
-个人自用的 [Loon](https://loon.com.cn) 插件集合，目前收录三个：**微博**、**LOFTER**、**Telegram 重定向**。
-三个插件都不依赖第三方仓库，全部脚本镜像在本仓库根目录（`telegram_to_nagram.lpx` 为纯规则，无脚本），上游删库不影响使用。
+**个人自用的 Loon 插件集合 · 当前收录 4 个插件**
 
-非官方作品，仅覆盖本人实测可见的广告位与入口；微博、LOFTER 客户端改版后可能失效。
+[![Loon](https://img.shields.io/badge/Loon-3.5.1%28978%29%2B-1f6feb?style=flat-square)](https://loon.com.cn)
+![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20iPadOS%20%7C%20macOS-111111?style=flat-square&logo=apple&logoColor=white)
+![Plugins](https://img.shields.io/badge/Plugins-4-2ea44f?style=flat-square)
+
+[插件一览](#插件一览) · [安装](#安装) · [微博](#微博) · [LOFTER](#lofter) · [网易云音乐](#网易云音乐) · [Telegram 重定向](#telegram-重定向) · [仓库约定](#仓库约定)
+
+</div>
+
+---
+
+个人自用的 [Loon](https://loon.com.cn) 插件集合，当前收录四个插件：**微博**、**LOFTER**、**网易云音乐**、**Telegram 重定向**。
+
+所有插件本体与脚本均平铺在本仓库根目录，脚本统一引用本仓库的 raw 地址（Telegram 重定向为纯规则，无脚本），不依赖第三方仓库，上游删库不影响使用。
+
+> **注意**：非官方作品，仅覆盖本人实测可见的广告位与入口；客户端改版后可能失效。
 
 ## 插件一览
 
 | 插件 | 用途 | 本体 | 规则构成 | 文档 |
 | --- | --- | --- | --- | --- |
-| 微博 | 去广告、清会员与身份标识、清 AI 入口与营销红点 | `weibo_forward_clean.lpx` | 域名拦截 27 + 请求改写 24 + 脚本 28 = 79 | 本文「微博」 |
-| LOFTER | 去开屏与信息流广告、去「破次元」「精选专区」入口、精简「我的」页、补位书城失效接口 | `lofter_ads.lpx` | 域名拦截 2 + 脚本 9 = 11 | 本文「LOFTER」 |
-| Telegram 重定向 | 把 t.me 等 Telegram 链接 302 到 `nagram://` 深链，始终由 Nagram 打开 | `telegram_to_nagram.lpx` | 请求重定向 24（无脚本） | 本文「Telegram 重定向」 |
+| 微博 | 去广告、清会员与身份标识、清 AI 入口与营销红点 | `weibo_forward_clean.lpx` | 拦截 29 + 放行 1 + 请求改写 24 + 脚本 28 = 82 | [微博](#微博) |
+| LOFTER | 去开屏与信息流广告、去「破次元」「精选专区」入口、精简「我的」页、补位书城失效接口 | `lofter_ads.lpx` | 域名拦截 2 + 脚本 9 = 11 | [LOFTER](#lofter) |
+| 网易云音乐 | 去广告、自定义底部／顶部 Tab 与首页卡片 | `wyy.lpx` | 参数 27 项 + 规则 22 条（域名拦截 4 + 请求改写 8 + 脚本 10） | [网易云音乐](#网易云音乐) |
+| Telegram 重定向 | 把 t.me 等链接 302 到 `nagram://` 深链，始终由 Nagram 打开 | `telegram_to_nagram.lpx` | 请求重定向 24（无脚本） | [Telegram 重定向](#telegram-重定向) |
+
+> 规则数按 `.lpx` 各节的有效行统计，不含注释与 `[MITM]`，与 Loon 插件详情展示的口径一致。
 
 ## 安装
 
-三插件步骤一致：
+### 一键安装
 
-1. Loon → 配置 → 插件 → 添加，粘贴对应 `.lpx` 的 raw 地址：
+在 Safari 中点击对应「一键安装」即可直接唤起 Loon 导入插件（`loon://import?plugin=…`）。若当前客户端不识别 `loon://`，点「备用链接」（统一链接 `https://www.nsloon.com/openloon/…`）。
 
-   ```
-   微博             https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_forward_clean.lpx
-   LOFTER           https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_ads.lpx
-   Telegram 重定向  https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/telegram_to_nagram.lpx
-   ```
+| 插件 | 一键安装 | 备用链接 | Raw 地址（手动导入） |
+| --- | --- | --- | --- |
+| 微博 | [**安装微博 →**](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Fweibo_forward_clean.lpx) | [备用](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Fweibo_forward_clean.lpx) | `https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_forward_clean.lpx` |
+| LOFTER | [**安装 LOFTER →**](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Flofter_ads.lpx) | [备用](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Flofter_ads.lpx) | `https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_ads.lpx` |
+| 网易云音乐 | [**安装网易云音乐 →**](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Fwyy.lpx) | [备用](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Fwyy.lpx) | `https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/wyy.lpx` |
+| Telegram 重定向 | [**安装 Telegram 重定向 →**](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Ftelegram_to_nagram.lpx) | [备用](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Ftelegram_to_nagram.lpx) | `https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/telegram_to_nagram.lpx` |
 
+### 安装步骤
+
+1. 点上方「一键安装」，或复制 Raw 地址：Loon → 配置 → 插件 → 右上角 `+` → 从 URL 安装。
 2. 在插件列表点一次「更新」。本仓库改动频繁，首次添加后建议手动更新，避开 raw 缓存。
 3. 确认 MITM hostname 已覆盖并已信任证书：
 
@@ -32,12 +54,17 @@
    | --- | --- |
    | 微博 | `*.weibo.cn, *.weibo.com, weibo.com` |
    | LOFTER | `ad.lofter.com, api.lofter.com, www.lofter.com` |
+   | 网易云音乐 | `music.163.com, ipv4.music.163.com, interface.music.163.com, interface*.music.163.com` |
    | Telegram 重定向 | `t.me, telegram.me, telegram.dog, www.t.me, www.telegram.me, www.telegram.dog` |
 
 4. 杀掉 App 进程冷启动。LOFTER 第一次冷启动若仍有开屏，是客户端本地素材缓存（`cacheSize:5`），第二次即消失。
 5. 看 Loon 日志确认规则命中；无日志多半是 MITM 未生效，而不是规则失效。
 
+> 四个插件的 `#!loon_version` 均为 `3.5.1(978)`；Telegram 重定向使用该版本起的新版 Rewrite 行内语法，低于 `3.5.1(978)` 不支持。
+
 ## 微博
+
+> **一键安装**：[`weibo_forward_clean.lpx`](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Fweibo_forward_clean.lpx) · [备用链接](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Fweibo_forward_clean.lpx)
 
 基于 [RuCu6](https://github.com/RuCu6) 的微博插件修改：去广告、清会员与身份标识，**保留认证 V 与正文图片**。
 
@@ -51,17 +78,23 @@
 | 营销红点 | 超话未读、红包、卡券、积分、签到任务 | 归零；`notification`、`card_background`、`video_airbubbles` 属正常提醒，保留 |
 | 视频页 | 频道只留「推荐」，清红包与右上角入口 | 频道栏收缩，红包弹窗不再出现 |
 
+### 规则构成
+
+`weibo_forward_clean.lpx` 共 82 条：
+
+- `[Rule]` 30：域名拦截 26 + QUIC 阻断 `AND` 2 + 私有 HTTPDNS 明文 IP 正则 1 + 放行 `uve.weibo.com` 1（必须排在 REJECT 之后）。
+- `[Rewrite]` 24：请求侧直接 `reject_dict(200)`，覆盖开屏、信息流、评论、搜索、视频、任务中心等接口。
+- `[Script]` 28：全部指向本仓库脚本（`weibo_comment_clean_v25.js` 12 处、`rucu6_weibo.js` 15 处、`weibo_ads.js` 1 处）。
+
 ### 文件
 
 | 文件 | 说明 |
 | --- | --- |
-| `weibo_forward_clean.lpx` | 插件本体，79 条规则（域名拦截 27 + 请求改写 24 + 脚本 28） |
+| `weibo_forward_clean.lpx` | 插件本体，82 条规则 |
 | `weibo_comment_clean_v25.js` | 主脚本：去广告、清标识、清 AI 入口与红点（本仓库维护） |
 | `rucu6_weibo.js` | 去广告辅助脚本，镜像自上游（原 `ifflagged/Romeo`） |
 | `weibo_ads.js` | 转发区广告处理，镜像自上游（原 `fmz200/wool_scripts`） |
-| `weibo_comment_clean_v24.js` | 上一版，留作回滚基线 |
-
-28 条脚本规则全部指向本仓库，无外部依赖。
+| `weibo_comment_clean_v24.js` | 上一版，留作回滚基线（当前未被 `.lpx` 引用） |
 
 ### 版本
 
@@ -77,6 +110,8 @@
 - 只针对 iOS 端实测；Android 接口差异未验证。
 
 ## LOFTER
+
+> **一键安装**：[`lofter_ads.lpx`](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Flofter_ads.lpx) · [备用链接](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Flofter_ads.lpx)
 
 去开屏与信息流广告、精简「我的」页 19 个入口为 5 个、摘掉首页「破次元」恋人频道与悬浮入口、隐藏书城「精选专区」会员卡片，并修掉书城刷新弹「网络错误」。
 
@@ -124,7 +159,52 @@
 - TapADN（`adn.tapapis.cn`）竞价响应为 `tap_cryptor` 加密体，无法改写，插件不对它做断言。
 - 仍未覆盖「首页关注/推荐」时间线（四次抓包都没进首页信息流）。
 
+## 网易云音乐
+
+> **一键安装**：[`wyy.lpx`](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Fwyy.lpx) · [备用链接](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Fwyy.lpx)
+
+去广告并自定义客户端界面：隐藏／改名底部与顶部 Tab、增删首页卡片，并在 App 内提供「去广告设置」页。
+
+插件源自 Yu9191 的 `wyy.lpx`（原作者仓库 `Yu9191/NeteasemusicAd` 已 404，现存副本取自 `buyikun/myown`）；`wyyad.js` 为 2026-11-25 19:00 的 Rollup 构建（143 KB），原为上游独立脚本，已镜像到本仓库并把 10 处脚本地址全部指向本地，无外部脚本依赖。
+
+### 效果
+
+| 模块 | 抓手 | 表现 |
+| --- | --- | --- |
+| 广告域名与接口 | 4 条素材域名 REJECT；8 条广告／推广／曝光／商店配置接口改写为 `reject_dict(200)` | 广告素材域名请求被拒，对应接口返回空响应（`/x?e?api/ad`、`delivery/*`、`search/default` 等） |
+| 评论区与红点 | `x?e?api/batch`、评论楼层／预加载／插入资源、`v1/user/info` 等 | 脚本按 tag「通用（评论区/广告/红点）」裁剪响应中的广告与红点元素 |
+| 顶部／底部 Tab | `link/home/framework/tab`、`link/home/framework/top/tab` | 按参数隐藏／改名 Tab；底部默认隐藏漫游／关注／搜索（保留发现、笔记），顶部默认仅显示「心动」（「推荐」始终显示） |
+| 首页卡片 | `homepage/block/page`、`link/page/rcmd/...` | 11 类卡片独立开关；默认保留雷达歌单、你的专属歌单、私房推荐歌曲、红心相似歌曲；BANNER 中「活动」「广告」项被过滤 |
+| 其余广告位 | 收银台弹窗、免流推广弹窗、发现页、我的页面、未互关提示 | 收银台与免流弹窗置空；发现页、我的页面资源裁剪；`user/follow/users/mixed/get` 未互关提示按内置文案处理（`FOLLOW_TIP` 默认开启） |
+| 去广告设置 | `https://music.163.com/wyy-settings`（请求侧命中）；脚本 tag「去广告设置页」 | App 内进入设置页即可调整参数，无需改插件 |
+
+### 参数
+
+`[Argument]` 共 27 项：
+
+- 底部 Tab 显隐 5 项：`FX`（发现）、`MY`（漫游）、`DT`（笔记）、`GZ`（关注）、`SOU`（搜索），开启即隐藏，重启 App 生效。
+- 底部 Tab 名称 5 项：`SY_NAME`、`WD_NAME`、`MY_NAME`、`DT_NAME`、`FX_NAME`，留空保持原名。
+- 顶部 Tab 显隐 5 项：`XD`（心动）、`YY`（音乐）、`BK`（播客）、`TS`（听书）、`HDTAB`（活动 Tab），开启即显示。
+- 首页卡片 11 项：`PRGG`、`PRDRD`、`PRSCVPT`、`PRST`、`HMPR`、`PRRR`、`PRRK`、`PRMST`、`PRCN`、`PRPRS`、`PRRSS`，开启即显示，下拉刷新后生效。
+- 调试：`LogLevel`，可选 `info`／`off`／`error`／`warn`／`debug`／`all`。
+
+### 文件
+
+| 文件 | 说明 |
+| --- | --- |
+| `wyy.lpx` | 插件本体，27 项参数 + 22 条规则（域名拦截 4 + 请求改写 8 + 脚本 10） |
+| `wyyad.js` | 全部逻辑的单文件压缩构建，10 条脚本规则共用 |
+
+### 已知边界
+
+- 仅声明支持 iOS（`#!system=ios`）；Android 未验证。
+- 脚本是压缩构建产物，无法可靠手改；客户端改版导致失效时只能等上游重新构建。
+- 「去广告设置页」依赖对 `music.163.com` 的 MITM 才能注入；`LogLevel` 调到 `debug` 可在 Loon 日志看到脚本内部处理记录。
+- 插件图标指向外部仓库 `buyikun/myown`；图标失效不影响插件功能。
+
 ## Telegram 重定向
+
+> **一键安装**：[`telegram_to_nagram.lpx`](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Ftelegram_to_nagram.lpx) · [备用链接](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Ftelegram_to_nagram.lpx)
 
 把 `t.me` / `telegram.me` / `telegram.dog` 链接（含 `www.` 前缀）以 302 跳到 Nagram 自己的深链，点击链接不再进官方 Telegram 或网页预览。插件描述：**让聊天更自由。**
 
@@ -168,11 +248,14 @@
 - 上线顺序固定：**先传新脚本，再把 `lpx` 切过去**。`lpx` 先指向不存在的文件，Loon 会立刻报资源异常。
 - 改动后用 blob SHA 与本地 `git hash-object` 逐字节核对，不靠文件大小判断。
 - `#!date` 精确到分；`#!name`／`#!desc` 沿用原作者原文。
+- 文件统一 LF 换行，避免 Windows 下 `core.autocrlf` 引入 CRLF 导致 blob SHA 变化。
+- 第三方来源文件（`rucu6_weibo.js`、`weibo_ads.js`、`wyy.lpx`、`wyyad.js`）保持原始内容镜像，不本地改写。
 
 ## 致谢
 
-微博插件源自 RuCu6、zmqcherish，部分脚本镜像自 fmz200 的 `wool_scripts`。感谢三位的原始工作。
-`telegram_nagram_icon.png` 以 [NextAlone/Nagram-iOS](https://github.com/NextAlone/Nagram-iOS) 仓库的 Nagram Black 图标为底改色（蓝色 N），原图标版权归 Nagram 作者所有。
+- 微博插件源自 [RuCu6](https://github.com/RuCu6)、[zmqcherish](https://github.com/zmqcherish)，部分脚本镜像自 [fmz200](https://github.com/fmz200) 的 `wool_scripts`。
+- 网易云音乐插件及脚本源自 [Yu9191](https://github.com/Yu9191)，`wyyad.js` 取自 `ifflagged/Miami` 的镜像副本。
+- `telegram_nagram_icon.png` 以 [NextAlone/Nagram-iOS](https://github.com/NextAlone/Nagram-iOS) 仓库的 Nagram Black 图标为底改色（蓝色 N），原图标版权归 Nagram 作者所有。
 
 ## 免责
 
