@@ -1,7 +1,7 @@
 # MyLoonPlugins
 
-个人自用的 [Loon](https://loon.com.cn) 插件集合，目前收录两个：**微博**、**LOFTER**。
-两个插件都不依赖第三方仓库，全部脚本镜像在本仓库根目录，上游删库不影响使用。
+个人自用的 [Loon](https://loon.com.cn) 插件集合，目前收录三个：**微博**、**LOFTER**、**Telegram 链接转 Nagram**。
+三个插件都不依赖第三方仓库，全部脚本镜像在本仓库根目录（`telegram_to_nagram.lpx` 为纯规则，无脚本），上游删库不影响使用。
 
 非官方作品，仅覆盖本人实测可见的广告位与入口；微博、LOFTER 客户端改版后可能失效。
 
@@ -11,16 +11,18 @@
 | --- | --- | --- | --- | --- |
 | 微博 | 去广告、清会员与身份标识、清 AI 入口与营销红点 | `weibo_forward_clean.lpx` | 域名拦截 27 + 请求改写 24 + 脚本 28 = 79 | 本文「微博」 |
 | LOFTER | 去开屏与信息流广告、去「破次元」「精选专区」入口、精简「我的」页、补位书城失效接口 | `lofter_ads.lpx` | 域名拦截 2 + 脚本 9 = 11 | 本文「LOFTER」 |
+| Telegram → Nagram | 把 t.me 等 Telegram 链接 302 到 `nagram://` 深链，始终由 Nagram 打开 | `telegram_to_nagram.lpx` | 请求重定向 24（无脚本） | 本文「Telegram → Nagram」 |
 
 ## 安装
 
-两插件步骤一致：
+三插件步骤一致：
 
 1. Loon → 配置 → 插件 → 添加，粘贴对应 `.lpx` 的 raw 地址：
 
    ```
-   微博    https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_forward_clean.lpx
-   LOFTER  https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_ads.lpx
+   微博              https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_forward_clean.lpx
+   LOFTER            https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/lofter_ads.lpx
+   Telegram→Nagram  https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/telegram_to_nagram.lpx
    ```
 
 2. 在插件列表点一次「更新」。本仓库改动频繁，首次添加后建议手动更新，避开 raw 缓存。
@@ -30,9 +32,10 @@
    | --- | --- |
    | 微博 | `*.weibo.cn, *.weibo.com, weibo.com` |
    | LOFTER | `ad.lofter.com, api.lofter.com, www.lofter.com` |
+   | Telegram → Nagram | `t.me, telegram.me, telegram.dog, www.t.me, www.telegram.me, www.telegram.dog` |
 
 4. 杀掉 App 进程冷启动。LOFTER 第一次冷启动若仍有开屏，是客户端本地素材缓存（`cacheSize:5`），第二次即消失。
-5. 看 Loon 日志确认脚本命中；无日志多半是 MITM 未生效，而不是脚本失效。
+5. 看 Loon 日志确认规则命中；无日志多半是 MITM 未生效，而不是规则失效。
 
 ## 微博
 
@@ -120,6 +123,42 @@
 - 穿山甲若硬编码开屏位则不读配置，摘配置只能减少不能归零；彻底屏蔽需封 `*.pangle*.com`，代价是影响其它 App 的激励视频，本插件不做。
 - TapADN（`adn.tapapis.cn`）竞价响应为 `tap_cryptor` 加密体，无法改写，插件不对它做断言。
 - 仍未覆盖「首页关注/推荐」时间线（四次抓包都没进首页信息流）。
+
+## Telegram → Nagram
+
+把 `t.me` / `telegram.me` / `telegram.dog` 链接（含 `www.` 前缀）以 302 跳到 Nagram 自己的深链，点击链接不再进官方 Telegram 或网页预览。
+
+### 原理
+
+- Nagram iOS 在 `Info.plist` 注册了 `telegram`、`nagram`、`tg`、`na` 与构建期 app-specific scheme。
+- 上游 `submodules/TelegramUI/Sources/OpenUrl.swift` 把 `na://`、`nagram://` 规范化为 `tg://` 后走同一套解析，因此 `nagram://resolve?domain=…` 与 `tg://resolve?domain=…` 等价。
+- `Nagram/AppLifecycle/NagramTelegramSchemeHandoff.swift` 注明：`na`、`nagram` 是 Nagram 自己的入口，永不转交官方 Telegram；只有 `tg`、`telegram` 在关闭「注册 Telegram 链接」时才会被转交。所以插件统一跳到 `nagram://`，不会误拉起官方客户端。
+- 全部为 Loon 新版 Rewrite 的 `request … then redirect(302, "nagram://…")` 行内规则，无脚本、无外部资源；依赖 Loon 3.5.1(978) 起的新语法。
+
+### 链接映射
+
+| 链接形式 | 跳转目标 |
+| --- | --- |
+| `t.me/<用户名>`、`t.me/<用户名>?start=…`、`t.me/<用户名>/<帖子>`、`t.me/<用户名>/<主题>/<帖子>` | `nagram://resolve?domain=…`（带 `post` / `thread` / 原查询串） |
+| `t.me/+<邀请码>`、`t.me/joinchat/<邀请码>` | `nagram://join?invite=…` |
+| `t.me/c/<频道ID>/<帖子>`、`t.me/c/<频道ID>/<主题>/<帖子>` | `nagram://privatepost?channel=…&post=…&thread=…` |
+| `t.me/s/<频道>`、`t.me/s/<频道>/<帖子>`（网页预览） | `nagram://resolve?domain=…` |
+| `addstickers` / `addemoji` / `addlist` / `setlanguage` / `addtheme` / `nft` / `m` | 对应的 `nagram://addstickers` 等深链 |
+| `share/url`、`invoice`、`giftcode`、`login`、`confirmphone` | 对应的 `nagram://msg_url` 等深链 |
+
+### 文件
+
+| 文件 | 说明 |
+| --- | --- |
+| `telegram_to_nagram.lpx` | 插件本体，24 条请求重定向规则，无脚本 |
+
+### 已知边界
+
+- 只拦截真实发出的 HTTPS 请求（Safari、App 内网页视图等）。若同时装了官方 Telegram，iOS 的 Universal Links 可能在请求发出前就由系统直接拉起官方客户端，Loon 拦不到这条路径。
+- `?comment=`、`?single` 等 `resolve` 不认识的查询参数会原样拼进深链但被 Nagram 忽略：帖子能打开，但不会定位到评论区或单帖视图。
+- 未安装 Nagram 时 `nagram://` 无应用响应，链接不会回退到网页。
+- 必须开启 MITM 并信任证书，`t.me` 等域名的 HTTPS 解密未生效时插件不会命中；Loon 低于 3.5.1(978) 不支持新版 Rewrite 语法。
+- 规则已用等价正则脚本校验（24 条全部可解析，37 条样例 URL 全部通过），Loon 真机效果待实测。
 
 ## 仓库约定
 

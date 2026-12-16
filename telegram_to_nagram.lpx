@@ -1,0 +1,54 @@
+#!name=Telegram 重定向到 Nagram
+#!desc=拦截 t.me / telegram.me / telegram.dog 链接，以 302 跳转到 Nagram 专属深链 nagram://，让链接始终由 Nagram 打开，而不是官方 Telegram 或网页预览。需 Loon 3.5.1(978) 及以上并开启 MITM。
+#!author=𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
+#!tag=功能增强,Telegram
+#!system=iOS,iPadOS,macOS
+#!system_version=15
+#!loon_version=3.5.1(978)
+#!date=2026-12-16 10:15
+#!type=normal
+
+# 源码依据、链接映射与安装说明见本仓库 README.md
+
+[Rewrite]
+# ── 邀请链接 ──
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/\+(.+?)\/?$/ as m then redirect(302, "nagram://join?invite=${m.1}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/joinchat\/([A-Za-z0-9_-]+)\/?$/ as m then redirect(302, "nagram://join?invite=${m.1}")
+
+# ── 贴纸 / Emoji / 文件夹 / 语言包 / 主题 / NFT ──
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/addstickers\/([A-Za-z0-9_-]+)\/?$/ as m then redirect(302, "nagram://addstickers?set=${m.1}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/addemoji\/([A-Za-z0-9_-]+)\/?$/ as m then redirect(302, "nagram://addemoji?set=${m.1}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/addlist\/([A-Za-z0-9_-]+)\/?$/ as m then redirect(302, "nagram://addlist?slug=${m.1}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/setlanguage\/([A-Za-z0-9_-]+)\/?$/ as m then redirect(302, "nagram://setlanguage?lang=${m.1}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/addtheme\/([A-Za-z0-9_-]+)\/?$/ as m then redirect(302, "nagram://addtheme?slug=${m.1}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/nft\/([A-Za-z0-9_-]+)\/?$/ as m then redirect(302, "nagram://nft?slug=${m.1}")
+
+# ── 分享 / 发票 / 礼物码 / 登录 / 手机号确认 ──
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/share\/url\/?\?([^#]+)$/ as m then redirect(302, "nagram://msg_url?${m.1}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/invoice\/([A-Za-z0-9_-]+)\/?$/ as m then redirect(302, "nagram://invoice?slug=${m.1}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/giftcode\/([A-Za-z0-9_-]+)\/?$/ as m then redirect(302, "nagram://giftcode?slug=${m.1}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/login\/([A-Za-z0-9_-]+)\/?$/ as m then redirect(302, "nagram://login?code=${m.1}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/confirmphone\/?\?([^#]+)$/ as m then redirect(302, "nagram://confirmphone?${m.1}")
+
+# ── 私有群 / 频道消息链接 t.me/c/<channel>/<post> ──
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/c\/(\d+)\/(\d+)\/(\d+)\/?$/ as m then redirect(302, "nagram://privatepost?channel=${m.1}&thread=${m.2}&post=${m.3}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/c\/(\d+)\/(\d+)\/?$/ as m then redirect(302, "nagram://privatepost?channel=${m.1}&post=${m.2}")
+
+# ── 其他专用路径 ──
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/m\/([A-Za-z0-9_-]+)\/?$/ as m then redirect(302, "nagram://message?slug=${m.1}")
+
+# ── 网页预览 s/<username>[/<post>] → 直接打开频道/消息 ──
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/s\/([A-Za-z][A-Za-z0-9_]*)\/(\d+)\/?$/ as m then redirect(302, "nagram://resolve?domain=${m.1}&post=${m.2}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/s\/([A-Za-z][A-Za-z0-9_]*)\/?$/ as m then redirect(302, "nagram://resolve?domain=${m.1}")
+
+# ── 通用用户 / 频道 / 机器人链接 ──
+# 用户名首段排除下列保留路径，避免与上方专用规则冲突
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/(?!c(?:\/|\?|$)|s(?:\/|\?|$)|joinchat(?:\/|\?|$)|addstickers(?:\/|\?|$)|addemoji(?:\/|\?|$)|addlist(?:\/|\?|$)|addtheme(?:\/|\?|$)|setlanguage(?:\/|\?|$)|share(?:\/|\?|$)|invoice(?:\/|\?|$)|giftcode(?:\/|\?|$)|login(?:\/|\?|$)|confirmphone(?:\/|\?|$)|m(?:\/|\?|$)|nft(?:\/|\?|$)|bg(?:\/|\?|$)|proxy(?:\/|\?|$)|socks(?:\/|\?|$)|webproxy(?:\/|\?|$)|passport(?:\/|\?|$)|oauth(?:\/|\?|$)|user(?:\/|\?|$)|contact(?:\/|\?|$)|boost(?:\/|\?|$)|call(?:\/|\?|$)|message(?:\/|\?|$)|stars(?:\/|\?|$)|ton(?:\/|\?|$)|settings(?:\/|\?|$)|new(?:\/|\?|$)|chats(?:\/|\?|$)|contacts(?:\/|\?|$)|sendgrams(?:\/|\?|$)|nasettings(?:\/|\?|$)|debug(?:\/|\?|$)|addstyle(?:\/|\?|$))([A-Za-z][A-Za-z0-9_]*)\/(\d+)\/(\d+)\?([^#]+)$/ as m then redirect(302, "nagram://resolve?domain=${m.1}&thread=${m.2}&post=${m.3}&${m.4}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/(?!c(?:\/|\?|$)|s(?:\/|\?|$)|joinchat(?:\/|\?|$)|addstickers(?:\/|\?|$)|addemoji(?:\/|\?|$)|addlist(?:\/|\?|$)|addtheme(?:\/|\?|$)|setlanguage(?:\/|\?|$)|share(?:\/|\?|$)|invoice(?:\/|\?|$)|giftcode(?:\/|\?|$)|login(?:\/|\?|$)|confirmphone(?:\/|\?|$)|m(?:\/|\?|$)|nft(?:\/|\?|$)|bg(?:\/|\?|$)|proxy(?:\/|\?|$)|socks(?:\/|\?|$)|webproxy(?:\/|\?|$)|passport(?:\/|\?|$)|oauth(?:\/|\?|$)|user(?:\/|\?|$)|contact(?:\/|\?|$)|boost(?:\/|\?|$)|call(?:\/|\?|$)|message(?:\/|\?|$)|stars(?:\/|\?|$)|ton(?:\/|\?|$)|settings(?:\/|\?|$)|new(?:\/|\?|$)|chats(?:\/|\?|$)|contacts(?:\/|\?|$)|sendgrams(?:\/|\?|$)|nasettings(?:\/|\?|$)|debug(?:\/|\?|$)|addstyle(?:\/|\?|$))([A-Za-z][A-Za-z0-9_]*)\/(\d+)\/(\d+)\/?$/ as m then redirect(302, "nagram://resolve?domain=${m.1}&thread=${m.2}&post=${m.3}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/(?!c(?:\/|\?|$)|s(?:\/|\?|$)|joinchat(?:\/|\?|$)|addstickers(?:\/|\?|$)|addemoji(?:\/|\?|$)|addlist(?:\/|\?|$)|addtheme(?:\/|\?|$)|setlanguage(?:\/|\?|$)|share(?:\/|\?|$)|invoice(?:\/|\?|$)|giftcode(?:\/|\?|$)|login(?:\/|\?|$)|confirmphone(?:\/|\?|$)|m(?:\/|\?|$)|nft(?:\/|\?|$)|bg(?:\/|\?|$)|proxy(?:\/|\?|$)|socks(?:\/|\?|$)|webproxy(?:\/|\?|$)|passport(?:\/|\?|$)|oauth(?:\/|\?|$)|user(?:\/|\?|$)|contact(?:\/|\?|$)|boost(?:\/|\?|$)|call(?:\/|\?|$)|message(?:\/|\?|$)|stars(?:\/|\?|$)|ton(?:\/|\?|$)|settings(?:\/|\?|$)|new(?:\/|\?|$)|chats(?:\/|\?|$)|contacts(?:\/|\?|$)|sendgrams(?:\/|\?|$)|nasettings(?:\/|\?|$)|debug(?:\/|\?|$)|addstyle(?:\/|\?|$))([A-Za-z][A-Za-z0-9_]*)\/(\d+)\?([^#]+)$/ as m then redirect(302, "nagram://resolve?domain=${m.1}&post=${m.2}&${m.3}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/(?!c(?:\/|\?|$)|s(?:\/|\?|$)|joinchat(?:\/|\?|$)|addstickers(?:\/|\?|$)|addemoji(?:\/|\?|$)|addlist(?:\/|\?|$)|addtheme(?:\/|\?|$)|setlanguage(?:\/|\?|$)|share(?:\/|\?|$)|invoice(?:\/|\?|$)|giftcode(?:\/|\?|$)|login(?:\/|\?|$)|confirmphone(?:\/|\?|$)|m(?:\/|\?|$)|nft(?:\/|\?|$)|bg(?:\/|\?|$)|proxy(?:\/|\?|$)|socks(?:\/|\?|$)|webproxy(?:\/|\?|$)|passport(?:\/|\?|$)|oauth(?:\/|\?|$)|user(?:\/|\?|$)|contact(?:\/|\?|$)|boost(?:\/|\?|$)|call(?:\/|\?|$)|message(?:\/|\?|$)|stars(?:\/|\?|$)|ton(?:\/|\?|$)|settings(?:\/|\?|$)|new(?:\/|\?|$)|chats(?:\/|\?|$)|contacts(?:\/|\?|$)|sendgrams(?:\/|\?|$)|nasettings(?:\/|\?|$)|debug(?:\/|\?|$)|addstyle(?:\/|\?|$))([A-Za-z][A-Za-z0-9_]*)\/(\d+)\/?$/ as m then redirect(302, "nagram://resolve?domain=${m.1}&post=${m.2}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/(?!c(?:\/|\?|$)|s(?:\/|\?|$)|joinchat(?:\/|\?|$)|addstickers(?:\/|\?|$)|addemoji(?:\/|\?|$)|addlist(?:\/|\?|$)|addtheme(?:\/|\?|$)|setlanguage(?:\/|\?|$)|share(?:\/|\?|$)|invoice(?:\/|\?|$)|giftcode(?:\/|\?|$)|login(?:\/|\?|$)|confirmphone(?:\/|\?|$)|m(?:\/|\?|$)|nft(?:\/|\?|$)|bg(?:\/|\?|$)|proxy(?:\/|\?|$)|socks(?:\/|\?|$)|webproxy(?:\/|\?|$)|passport(?:\/|\?|$)|oauth(?:\/|\?|$)|user(?:\/|\?|$)|contact(?:\/|\?|$)|boost(?:\/|\?|$)|call(?:\/|\?|$)|message(?:\/|\?|$)|stars(?:\/|\?|$)|ton(?:\/|\?|$)|settings(?:\/|\?|$)|new(?:\/|\?|$)|chats(?:\/|\?|$)|contacts(?:\/|\?|$)|sendgrams(?:\/|\?|$)|nasettings(?:\/|\?|$)|debug(?:\/|\?|$)|addstyle(?:\/|\?|$))([A-Za-z][A-Za-z0-9_]*)\?([^#]+)$/ as m then redirect(302, "nagram://resolve?domain=${m.1}&${m.2}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/(?!c(?:\/|\?|$)|s(?:\/|\?|$)|joinchat(?:\/|\?|$)|addstickers(?:\/|\?|$)|addemoji(?:\/|\?|$)|addlist(?:\/|\?|$)|addtheme(?:\/|\?|$)|setlanguage(?:\/|\?|$)|share(?:\/|\?|$)|invoice(?:\/|\?|$)|giftcode(?:\/|\?|$)|login(?:\/|\?|$)|confirmphone(?:\/|\?|$)|m(?:\/|\?|$)|nft(?:\/|\?|$)|bg(?:\/|\?|$)|proxy(?:\/|\?|$)|socks(?:\/|\?|$)|webproxy(?:\/|\?|$)|passport(?:\/|\?|$)|oauth(?:\/|\?|$)|user(?:\/|\?|$)|contact(?:\/|\?|$)|boost(?:\/|\?|$)|call(?:\/|\?|$)|message(?:\/|\?|$)|stars(?:\/|\?|$)|ton(?:\/|\?|$)|settings(?:\/|\?|$)|new(?:\/|\?|$)|chats(?:\/|\?|$)|contacts(?:\/|\?|$)|sendgrams(?:\/|\?|$)|nasettings(?:\/|\?|$)|debug(?:\/|\?|$)|addstyle(?:\/|\?|$))([A-Za-z][A-Za-z0-9_]*)\/?$/ as m then redirect(302, "nagram://resolve?domain=${m.1}")
+
+[MITM]
+hostname = t.me, telegram.me, telegram.dog, www.t.me, www.telegram.me, www.telegram.dog
