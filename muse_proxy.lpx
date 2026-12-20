@@ -1,0 +1,10 @@
+#!name=Muse 分流（Muse from Meta）
+#!desc=把 Muse from Meta 专用域名固定交给代理策略；仅含分流规则，不含脚本与 MITM
+#!author=𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
+#!date=2026-12-20 20:50
+
+[Rule]
+DOMAIN-SUFFIX,muse.ai,Proxy
+DOMAIN-SUFFIX,metaaivm.com,Proxy
+DOMAIN-SUFFIX,metaaiusercontent.com,Proxy
+DOMAIN-SUFFIX,meta.ai,Proxy
