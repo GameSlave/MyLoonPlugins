@@ -1,0 +1,24 @@
+# Muse from Meta 分流规则（Loon [Rule] 语法）
+# 用法：Loon → 配置 → 规则 → + → 从 URL 添加，策略选你的代理组；或粘贴规则行到 [Rule] 靠前位置
+# 规则行第三列的 Proxy 为占位，需是 Loon 里实际存在的策略组名（例如 AI、节点选择、Proxy）
+
+# ── 核心（必加）：Muse 专用域名 ──
+DOMAIN-SUFFIX,muse.ai,Proxy
+DOMAIN-SUFFIX,metaaivm.com,Proxy
+DOMAIN-SUFFIX,metaaiusercontent.com,Proxy
+DOMAIN-SUFFIX,meta.ai,Proxy
+
+# ── 可选（Meta 账号 / 登录 / 邀请 / 订阅）：如果你已有全局 Meta·Facebook·Instagram 代理规则则不需要 ──
+#DOMAIN-SUFFIX,meta.com,Proxy
+#DOMAIN-SUFFIX,atmeta.com,Proxy
+#DOMAIN-SUFFIX,facebook.com,Proxy
+#DOMAIN-SUFFIX,facebook.net,Proxy
+#DOMAIN-SUFFIX,fb.com,Proxy
+#DOMAIN-SUFFIX,fbcdn.net,Proxy
+#DOMAIN-SUFFIX,fbsbx.com,Proxy
+#DOMAIN-SUFFIX,instagram.com,Proxy
+#DOMAIN-SUFFIX,cdninstagram.com,Proxy
+#DOMAIN-SUFFIX,threads.com,Proxy
+#DOMAIN-SUFFIX,threads.net,Proxy
+#DOMAIN-SUFFIX,whatsapp.com,Proxy
+#DOMAIN-SUFFIX,whatsapp.net,Proxy
