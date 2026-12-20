@@ -75,7 +75,7 @@
 | 广告 | 开屏、信息流、评论区、转发区、详情页、超话、发现页、搜索页、视频流、消息页、任务中心 | 广告位不出现；`promotion`／`tail_incentives`／`ad_info` 等追踪字段一并清掉 |
 | 会员标识 | 全接口窄口径删会员字段：`mbtype`／`mbrank`／`svip`／`vvip`／`vip_*`／`badge*`／`icons`／`member*`／`cardid`，以及昵称后缀 `screen_name_suffix*` | 昵称旁的皇冠、铁粉、博主标识消失；`level`／`tag`／`icon`／`credit` 不动（属账号等级与信用，删了误伤）；`verified_*`、`user_credit` 保留（缺了红 V 会降黄 V） |
 | 转发 | 详情页「转发」tab（`container_detail_forward`）与转发列表（`repost_timeline`） | 转发者、原博作者的会员标识消失；广告照旧过滤，真实转发保留 |
-| AI 入口 | 「问智搜」浮标、「猜你想搜」、「听微博」、「解锁真爱粉徽章」、智搜预载 | 各页面浮标与入口消失；评论区／详情页的液态底栏保留（`bottom_bar_dyna` 外壳与 `detailBottomBarDefaultButtonStyle` 样式），仅摘掉其中的 AI 按钮、不留空槽位 |
+| AI 入口 | 「问智搜」浮标、「猜你想搜」、「听微博」、「解锁真爱粉徽章」、智搜预载 | 各页面浮标与入口消失；评论区液态底栏保留（`bottom_bar_dyna` 与 `_floating_left_side` 槽位不动），槽内 AI 智搜按钮的图标换成 1x1 透明图、跳转置空，外观与功能上都不再出现该入口 |
 | 营销红点 | 超话未读、红包、卡券、积分、签到任务 | 归零；`notification`、`card_background`、`video_airbubbles` 属正常提醒，保留 |
 | 视频页 | 频道只留「推荐」，清红包与右上角入口 | 频道栏收缩，红包弹窗不再出现 |
 
@@ -85,24 +85,27 @@
 
 - `[Rule]` 30：域名拦截 26 + QUIC 阻断 `AND` 2 + 私有 HTTPDNS 明文 IP 正则 1 + 放行 `uve.weibo.com` 1（必须排在 REJECT 之后）。
 - `[Rewrite]` 24：请求侧直接 `reject_dict(200)`，覆盖开屏、信息流、评论、搜索、视频、任务中心等接口。
-- `[Script]` 29：全部指向本仓库脚本（`weibo_comment_clean_v28.js` 14 处、`rucu6_weibo.js` 15 处）。
+- `[Script]` 29：全部指向本仓库脚本（`weibo_comment_clean_v29.js` 14 处、`rucu6_weibo.js` 15 处）。
 
 ### 文件
 
 | 文件 | 说明 |
 | --- | --- |
 | `weibo_forward_clean.lpx` | 插件本体，83 条规则 |
-| `weibo_comment_clean_v28.js` | 主脚本：去广告、清标识、清 AI 入口与红点，含转发区/转发列表；保留液态底栏且无空白占位（本仓库维护） |
-| `weibo_comment_clean_v27.js` | 上一版，保留可回滚 |
+| `weibo_comment_clean_v29.js` | 主脚本：去广告、清标识、清 AI 入口与红点，含转发区/转发列表；保留液态底栏，槽内 AI 图标透明隐藏（本仓库维护） |
+| `weibo_comment_clean_v28.js` | 上一版：去掉 floating 后缀后液态底栏消失，保留可回滚 |
+| `weibo_comment_clean_v27.js` | 更早版本，保留可回滚 |
 | `weibo_comment_clean_v26.js` | 更早版本，保留可回滚 |
 | `weibo_comment_clean_v25.js` | 更早版本，保留可回滚 |
 | `rucu6_weibo.js` | 去广告辅助脚本，镜像自上游（原 `ifflagged/Romeo`） |
-| `weibo_ads.js` | 转发区广告处理，镜像自上游（原 `fmz200/wool_scripts`）；转发区已由 v28 接管，当前无引用 |
+| `weibo_ads.js` | 转发区广告处理，镜像自上游（原 `fmz200/wool_scripts`）；转发区已由 v29 接管，当前无引用 |
 | `weibo_comment_clean_v24.js` | 回滚基线（当前未被 `.lpx` 引用） |
 
 ### 版本
 
-当前 **v28**（2026-12-20）。相对 v27 去空白占位：v27 保留 `bottom_bar_dyna` 外壳后液态底栏回归，但 `type=detailBottomBarDefaultButtonStyle_floating_left_side` 会在左侧多出一个空按钮槽位。v28 删掉 `ai_search` 的同时把 `cell_item.type` 的 `_floating_left_side` 后缀去掉，只留 `detailBottomBarDefaultButtonStyle`，让液态底栏保留、不再为浮动按钮留槽位。
+当前 **v29**（2026-12-20）。真机反馈：v28 去掉 `_floating_left_side` 后缀后液态底栏整体消失，说明液态样式与浮动按钮槽位绑定。v29 恢复 v27 的槽位（`cell_item.type` 保持 `detailBottomBarDefaultButtonStyle_floating_left_side`，液态底栏回来），不删 `ai_search`，而是把 `ai_search.icon` 换成 1x1 透明 PNG、`ai_search.scheme` 置空：按钮占位仍在但图标不可见、点击无动作。
+
+v28（2026-12-20）：删 `ai_search` 并去掉 `_floating_left_side` 后缀，空白占位消失但液态底栏也消失（已由 v29 取代）。
 
 v27（2026-12-20）：修评论区液态底栏被连带移除——原逻辑在删掉 `ai_search` 后只要 `cell_item` 只剩样式字段（`type`／`category`／`itemExt`）就整块删除 `bottom_bar_dyna`，改用保留外壳、仅删 AI 按钮（真机反馈会产生空白占位，由 v28 修复）。
 
@@ -110,7 +113,7 @@ v26（2026-12-20）：修转发漏会员标识，接管 `container_detail_forwar
 
 v25（2026-12-11）：修搜索/视频/长文接口与 `/2/users/show` 的会员标识漏点。
 
-回滚：把 `weibo_forward_clean.lpx` 中 14 处 `weibo_comment_clean_v28.js` 改回 `weibo_comment_clean_v27.js`（或 `weibo_comment_clean_v26.js`），再更新插件。若退回 v24，还需把 `container_detail_forward`、`repost_timeline` 两条路由分别改回 `weibo_ads.js`、`rucu6_weibo.js`。
+回滚：把 `weibo_forward_clean.lpx` 中 14 处 `weibo_comment_clean_v29.js` 改回 `weibo_comment_clean_v28.js`（无占位但液态消失）或 `weibo_comment_clean_v27.js`（液态保留但空白占位），再更新插件。若退回 v24，还需把 `container_detail_forward`、`repost_timeline` 两条路由分别改回 `weibo_ads.js`、`rucu6_weibo.js`。
 
 ### 已知边界
 
