@@ -85,25 +85,28 @@
 
 - `[Rule]` 30：域名拦截 26 + QUIC 阻断 `AND` 2 + 私有 HTTPDNS 明文 IP 正则 1 + 放行 `uve.weibo.com` 1（必须排在 REJECT 之后）。
 - `[Rewrite]` 24：请求侧直接 `reject_dict(200)`，覆盖开屏、信息流、评论、搜索、视频、任务中心等接口。
-- `[Script]` 29：全部指向本仓库脚本（`weibo_comment_clean_v29.js` 14 处、`rucu6_weibo.js` 15 处）。
+- `[Script]` 29：全部指向本仓库脚本（`weibo_comment_clean_v30.js` 14 处、`rucu6_weibo.js` 15 处）。
 
 ### 文件
 
 | 文件 | 说明 |
 | --- | --- |
 | `weibo_forward_clean.lpx` | 插件本体，83 条规则 |
-| `weibo_comment_clean_v29.js` | 主脚本：去广告、清标识、清 AI 入口与红点，含转发区/转发列表；保留液态底栏，槽内 AI 图标透明隐藏（本仓库维护） |
+| `weibo_comment_clean_v30.js` | 主脚本：去广告、清标识、清 AI 入口与红点，含转发区/转发列表；保留液态底栏，试验去空胶囊（本仓库维护） |
+| `weibo_comment_clean_v29.js` | 上一版：液态底栏+透明图标，仍留空胶囊，保留可回滚 |
 | `weibo_comment_clean_v28.js` | 上一版：去掉 floating 后缀后液态底栏消失，保留可回滚 |
 | `weibo_comment_clean_v27.js` | 更早版本，保留可回滚 |
 | `weibo_comment_clean_v26.js` | 更早版本，保留可回滚 |
 | `weibo_comment_clean_v25.js` | 更早版本，保留可回滚 |
 | `rucu6_weibo.js` | 去广告辅助脚本，镜像自上游（原 `ifflagged/Romeo`） |
-| `weibo_ads.js` | 转发区广告处理，镜像自上游（原 `fmz200/wool_scripts`）；转发区已由 v29 接管，当前无引用 |
+| `weibo_ads.js` | 转发区广告处理，镜像自上游（原 `fmz200/wool_scripts`）；转发区已由 v30 接管，当前无引用 |
 | `weibo_comment_clean_v24.js` | 回滚基线（当前未被 `.lpx` 引用） |
 
 ### 版本
 
-当前 **v29**（2026-12-20）。真机反馈：v28 去掉 `_floating_left_side` 后缀后液态底栏整体消失，说明液态样式与浮动按钮槽位绑定。v29 恢复 v27 的槽位（`cell_item.type` 保持 `detailBottomBarDefaultButtonStyle_floating_left_side`，液态底栏回来），不删 `ai_search`，而是把 `ai_search.icon` 换成 1x1 透明 PNG、`ai_search.scheme` 置空：按钮占位仍在但图标不可见、点击无动作。
+当前 **v30**（2026-12-20，试验版）。414 抓包确认 `bottom_bar_dyna.cell_item` 只有 `type`／`category`／`itemExt`／`ai_search` 四个字段，没有可独立关闭左侧胶囊底框的开关；v29 透明图标后空胶囊仍在。v30 保留 `type` 的 `_floating_left_side` 后缀（维持液态），删掉 `category` 与 `itemExt` 并保留透明图标，试探客户端是否因此跳过绘制胶囊。
+
+v29（2026-12-20）：恢复 v27 的槽位并保持 `detailBottomBarDefaultButtonStyle_floating_left_side`，不删 `ai_search`，把 `ai_search.icon` 换成 1x1 透明 PNG、`ai_search.scheme` 置空：液态底栏回来，但左侧仍有空胶囊。
 
 v28（2026-12-20）：删 `ai_search` 并去掉 `_floating_left_side` 后缀，空白占位消失但液态底栏也消失（已由 v29 取代）。
 
@@ -113,7 +116,7 @@ v26（2026-12-20）：修转发漏会员标识，接管 `container_detail_forwar
 
 v25（2026-12-11）：修搜索/视频/长文接口与 `/2/users/show` 的会员标识漏点。
 
-回滚：把 `weibo_forward_clean.lpx` 中 14 处 `weibo_comment_clean_v29.js` 改回 `weibo_comment_clean_v28.js`（无占位但液态消失）或 `weibo_comment_clean_v27.js`（液态保留但空白占位），再更新插件。若退回 v24，还需把 `container_detail_forward`、`repost_timeline` 两条路由分别改回 `weibo_ads.js`、`rucu6_weibo.js`。
+回滚：把 `weibo_forward_clean.lpx` 中 14 处 `weibo_comment_clean_v30.js` 改回 `weibo_comment_clean_v29.js`（液态+透明图标，留空胶囊）或 `weibo_comment_clean_v28.js`（无胶囊但液态消失），再更新插件。若退回 v24，还需把 `container_detail_forward`、`repost_timeline` 两条路由分别改回 `weibo_ads.js`、`rucu6_weibo.js`。
 
 ### 已知边界
 
