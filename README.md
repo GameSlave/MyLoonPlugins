@@ -94,10 +94,9 @@
 | `weibo_forward_clean.lpx` | 插件本体，83 条规则 |
 | `weibo_comment_clean_v31.js` | 主脚本：去广告、清标识、清 AI 入口与红点，含转发区/转发列表；回退 v28 行为并合并精简冗余代码（本仓库维护） |
 | `weibo_comment_clean_v28.js` | 原始 v28（行为与 v31 一致，保留作回滚参照） |
-| `weibo_comment_clean_v29.js`、`weibo_comment_clean_v30.js` | 已废弃的液态底栏试验版（透明图标／删字段），仅留档 |
-| `weibo_comment_clean_v27.js`、`v26.js`、`v25.js`、`v24.js` | 更早版本，保留可回滚 |
 | `rucu6_weibo.js` | 去广告辅助脚本，镜像自上游（原 `ifflagged/Romeo`） |
-| `weibo_ads.js` | 转发区广告处理，镜像自上游（原 `fmz200/wool_scripts`）；转发区已由 v31 接管，当前无引用 |
+
+> 2026-12-20 清理：已无引用的 `weibo_comment_clean_v24`～`v27`、`v29`、`v30` 与 `weibo_ads.js`（转发区已由 v31 接管）已从仓库移除，需要时从 Git 历史取回。
 
 ### 版本
 
@@ -113,7 +112,7 @@ v26（2026-12-20）：修转发漏会员标识，接管 `container_detail_forwar
 
 v25（2026-12-11）：修搜索/视频/长文接口与 `/2/users/show` 的会员标识漏点。
 
-回滚：把 `weibo_forward_clean.lpx` 中 14 处 `weibo_comment_clean_v31.js` 改回 `weibo_comment_clean_v28.js`，再更新插件。若退回 v24，还需把 `container_detail_forward`、`repost_timeline` 两条路由分别改回 `weibo_ads.js`、`rucu6_weibo.js`。
+回滚：把 `weibo_forward_clean.lpx` 中 14 处 `weibo_comment_clean_v31.js` 改回 `weibo_comment_clean_v28.js`，再更新插件。更早版本与 `weibo_ads.js` 已从仓库移除，需要时从 Git 历史取回。
 
 ### 已知边界
 
@@ -262,11 +261,11 @@ v25（2026-12-11）：修搜索/视频/长文接口与 `/2/users/show` 的会员
 - 改动后用 blob SHA 与本地 `git hash-object` 逐字节核对，不靠文件大小判断。
 - `#!date` 精确到分；`#!name`／`#!desc` 沿用原作者原文。
 - 文件统一 LF 换行，避免 Windows 下 `core.autocrlf` 引入 CRLF 导致 blob SHA 变化。
-- 第三方来源文件（`rucu6_weibo.js`、`weibo_ads.js`、`wyy.lpx`、`wyyad.js`）保持原始内容镜像，不本地改写。
+- 第三方来源文件（`rucu6_weibo.js`、`wyy.lpx`、`wyyad.js`）保持原始内容镜像，不本地改写。
 
 ## 致谢
 
-- 微博插件源自 [RuCu6](https://github.com/RuCu6)、[zmqcherish](https://github.com/zmqcherish)，部分脚本镜像自 [fmz200](https://github.com/fmz200) 的 `wool_scripts`。
+- 微博插件源自 [RuCu6](https://github.com/RuCu6)、[zmqcherish](https://github.com/zmqcherish)，去广告辅助脚本经 [ifflagged](https://github.com/ifflagged) 的 `Romeo` 仓库镜像。
 - 网易云音乐插件及脚本源自 [Yu9191](https://github.com/Yu9191)，`wyyad.js` 取自 `ifflagged/Miami` 的镜像副本。
 - `telegram_nagram_icon.png` 以 [NextAlone/Nagram-iOS](https://github.com/NextAlone/Nagram-iOS) 仓库的 Nagram Black 图标为底改色（蓝色 N），原图标版权归 Nagram 作者所有。
 
