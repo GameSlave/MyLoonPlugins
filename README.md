@@ -85,22 +85,25 @@
 
 - `[Rule]` 30：域名拦截 26 + QUIC 阻断 `AND` 2 + 私有 HTTPDNS 明文 IP 正则 1 + 放行 `uve.weibo.com` 1（必须排在 REJECT 之后）。
 - `[Rewrite]` 24：请求侧直接 `reject_dict(200)`，覆盖开屏、信息流、评论、搜索、视频、任务中心等接口。
-- `[Script]` 29：全部指向本仓库脚本（`weibo_comment_clean_v31.js` 14 处、`rucu6_weibo.js` 15 处）。
+- `[Script]` 29：全部指向本仓库脚本（`weibo_comment_clean_v32.js` 14 处、`rucu6_weibo.js` 15 处）。
 
 ### 文件
 
 | 文件 | 说明 |
 | --- | --- |
 | `weibo_forward_clean.lpx` | 插件本体，83 条规则 |
-| `weibo_comment_clean_v31.js` | 主脚本：去广告、清标识、清 AI 入口与红点，含转发区/转发列表；回退 v28 行为并合并精简冗余代码（本仓库维护） |
-| `weibo_comment_clean_v28.js` | 原始 v28（行为与 v31 一致，保留作回滚参照） |
+| `weibo_comment_clean_v32.js` | 主脚本：去广告、清标识、清 AI 入口与红点，含转发区/转发列表；v31 行为不变、继续精简冗余代码（本仓库维护） |
+| `weibo_comment_clean_v31.js` | 上一版（与 v32 输出一致，保留作回滚参照） |
+| `weibo_comment_clean_v28.js` | 原始 v28（当前行为基线，保留作回滚参照） |
 | `rucu6_weibo.js` | 去广告辅助脚本，镜像自上游（原 `ifflagged/Romeo`） |
 
-> 2026-12-20 清理：已无引用的 `weibo_comment_clean_v24`～`v27`、`v29`、`v30` 与 `weibo_ads.js`（转发区已由 v31 接管）已从仓库移除，需要时从 Git 历史取回。
+> 2026-12-20 清理：已无引用的 `weibo_comment_clean_v24`～`v27`、`v29`、`v30` 与 `weibo_ads.js`（转发区已由自建脚本接管）已从仓库移除，需要时从 Git 历史取回。
 
 ### 版本
 
-当前 **v31**（2026-12-20）：功能回退到 v28，并把脚本内重复的深度遍历、字段清理合并为 `walkDeep` 与常量/辅助函数（69,090 → 62,607 字节，1727 → 1516 行），抓包语料 263 条输出与 v28 逐字节一致。
+当前 **v32**（2026-12-20）：功能与 v31 完全一致，只做第二轮冗余清理——合并搜索页两套相同的 `items` 过滤和 `searchall` 的 `mblog` 清理，删掉被全局清理覆盖的 `comments` 分支、重复 `removeAvatar` 与购物列表清空，把 `darwin_tag_ad` 并入 `stripPromotionTrace` 的同一次遍历，并简化菜单／频道过滤（62,607 → 56,979 字节，1516 → 1350 行）。263 条抓包语料与 v31 输出逐字节一致，另 800 组随机结构对比 0 差异。
+
+v31（2026-12-20）：功能回退到 v28，并把重复的深度遍历、字段清理合并为 `walkDeep` 与常量/辅助函数（69,090 → 62,607 字节，1727 → 1516 行）。
 
 v28（2026-12-20）：删 `ai_search` 并去掉 `_floating_left_side` 后缀，空白占位消失但液态底栏也消失（当前行为基线）。
 
@@ -112,7 +115,7 @@ v26（2026-12-20）：修转发漏会员标识，接管 `container_detail_forwar
 
 v25（2026-12-11）：修搜索/视频/长文接口与 `/2/users/show` 的会员标识漏点。
 
-回滚：把 `weibo_forward_clean.lpx` 中 14 处 `weibo_comment_clean_v31.js` 改回 `weibo_comment_clean_v28.js`，再更新插件。更早版本与 `weibo_ads.js` 已从仓库移除，需要时从 Git 历史取回。
+回滚：把 `weibo_forward_clean.lpx` 中 14 处 `weibo_comment_clean_v32.js` 改回 `weibo_comment_clean_v31.js`（等价精简前）或 `weibo_comment_clean_v28.js`（原始行为基线），再更新插件。更早版本与 `weibo_ads.js` 已从仓库移除，需要时从 Git 历史取回。
 
 ### 已知边界
 
