@@ -24,7 +24,7 @@
 
 | 插件 | 用途 | 本体 | 规则构成 | 文档 |
 | --- | --- | --- | --- | --- |
-| 微博 | 去广告、清会员与身份标识、清 AI 入口与营销红点 | `weibo_forward_clean.lpx` | 拦截 29 + 放行 1 + 请求改写 24 + 脚本 28 = 82 | [微博](#微博) |
+| 微博 | 去广告、清会员与身份标识、清 AI 入口与营销红点 | `weibo_forward_clean.lpx` | 拦截 29 + 放行 1 + 请求改写 24 + 脚本 29 = 83 | [微博](#微博) |
 | LOFTER | 去开屏与信息流广告、去「破次元」「精选专区」入口、精简「我的」页、补位书城失效接口 | `lofter_ads.lpx` | 域名拦截 2 + 脚本 9 = 11 | [LOFTER](#lofter) |
 | 网易云音乐 | 去广告、自定义底部／顶部 Tab 与首页卡片 | `wyy.lpx` | 参数 27 项 + 规则 22 条（域名拦截 4 + 请求改写 8 + 脚本 10） | [网易云音乐](#网易云音乐) |
 | Telegram 重定向 | 把 t.me 等链接 302 到 `nagram://` 深链，始终由 Nagram 打开 | `telegram_to_nagram.lpx` | 请求重定向 24（无脚本） | [Telegram 重定向](#telegram-重定向) |
@@ -74,33 +74,37 @@
 | --- | --- | --- |
 | 广告 | 开屏、信息流、评论区、转发区、详情页、超话、发现页、搜索页、视频流、消息页、任务中心 | 广告位不出现；`promotion`／`tail_incentives`／`ad_info` 等追踪字段一并清掉 |
 | 会员标识 | 全接口窄口径删会员字段：`mbtype`／`mbrank`／`svip`／`vvip`／`vip_*`／`badge*`／`icons`／`member*`／`cardid`，以及昵称后缀 `screen_name_suffix*` | 昵称旁的皇冠、铁粉、博主标识消失；`level`／`tag`／`icon`／`credit` 不动（属账号等级与信用，删了误伤）；`verified_*`、`user_credit` 保留（缺了红 V 会降黄 V） |
+| 转发 | 详情页「转发」tab（`container_detail_forward`）与转发列表（`repost_timeline`） | 转发者、原博作者的会员标识消失；广告照旧过滤，真实转发保留 |
 | AI 入口 | 「问智搜」浮标、「猜你想搜」、「听微博」、「解锁真爱粉徽章」、智搜预载 | 各页面浮标与入口消失 |
 | 营销红点 | 超话未读、红包、卡券、积分、签到任务 | 归零；`notification`、`card_background`、`video_airbubbles` 属正常提醒，保留 |
 | 视频页 | 频道只留「推荐」，清红包与右上角入口 | 频道栏收缩，红包弹窗不再出现 |
 
 ### 规则构成
 
-`weibo_forward_clean.lpx` 共 82 条：
+`weibo_forward_clean.lpx` 共 83 条：
 
 - `[Rule]` 30：域名拦截 26 + QUIC 阻断 `AND` 2 + 私有 HTTPDNS 明文 IP 正则 1 + 放行 `uve.weibo.com` 1（必须排在 REJECT 之后）。
 - `[Rewrite]` 24：请求侧直接 `reject_dict(200)`，覆盖开屏、信息流、评论、搜索、视频、任务中心等接口。
-- `[Script]` 28：全部指向本仓库脚本（`weibo_comment_clean_v25.js` 12 处、`rucu6_weibo.js` 15 处、`weibo_ads.js` 1 处）。
+- `[Script]` 29：全部指向本仓库脚本（`weibo_comment_clean_v26.js` 14 处、`rucu6_weibo.js` 15 处）。
 
 ### 文件
 
 | 文件 | 说明 |
 | --- | --- |
-| `weibo_forward_clean.lpx` | 插件本体，82 条规则 |
-| `weibo_comment_clean_v25.js` | 主脚本：去广告、清标识、清 AI 入口与红点（本仓库维护） |
+| `weibo_forward_clean.lpx` | 插件本体，83 条规则 |
+| `weibo_comment_clean_v26.js` | 主脚本：去广告、清标识、清 AI 入口与红点，含转发区/转发列表（本仓库维护） |
+| `weibo_comment_clean_v25.js` | 上一版，保留可回滚 |
 | `rucu6_weibo.js` | 去广告辅助脚本，镜像自上游（原 `ifflagged/Romeo`） |
-| `weibo_ads.js` | 转发区广告处理，镜像自上游（原 `fmz200/wool_scripts`） |
+| `weibo_ads.js` | 转发区广告处理，镜像自上游（原 `fmz200/wool_scripts`）；转发区已由 v26 接管，当前无引用 |
 | `weibo_comment_clean_v24.js` | 上一版，留作回滚基线（当前未被 `.lpx` 引用） |
 
 ### 版本
 
-当前 **v25**（2026-12-11）。相对 v24 修了两处会员标识漏点：搜索、视频、长文接口此前未走用户对象白名单，用户对象嵌在 `channelInfo.channels[].payload.items[]` 与 `items[].items[]` 等深层结构里；`/2/users/show` 此前无规则，且响应是裸用户对象。
+当前 **v26**（2026-12-20）。相对 v25 修转发漏会员标识：详情页转发区 `container_detail_forward` 原由 `weibo_ads.js` 只过滤广告，转发者 `user.mbrank` 与原博 `retweeted_status.user.svip/vvip/cardid` 原样显示；转发列表 `repost_timeline` 原由 `rucu6_weibo.js` 只过滤 `hot_reposts/reposts` 广告，同样不清会员字段。两接口现由本脚本接管，沿用各自广告过滤，再统一走 `stripMemberBadges`。
 
-回滚：把 `weibo_forward_clean.lpx` 中 12 处 `weibo_comment_clean_v25.js` 引用改回 `weibo_comment_clean_v24.js`，再更新插件。
+v25（2026-12-11）：修搜索/视频/长文接口与 `/2/users/show` 的会员标识漏点。
+
+回滚：把 `weibo_forward_clean.lpx` 中 14 处 `weibo_comment_clean_v26.js` 改回 `weibo_comment_clean_v24.js`，并把 `container_detail_forward`、`repost_timeline` 两条路由分别改回 `weibo_ads.js`、`rucu6_weibo.js`，再更新插件。
 
 ### 已知边界
 
