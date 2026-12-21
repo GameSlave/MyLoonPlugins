@@ -2,10 +2,10 @@
 #!desc=随时随地刷纯粹的信息流。
 #!author=RuCu6[https://github.com/RuCu6], zmqcherish[https://github.com/zmqcherish], 𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
 #!icon=https://rucu6.pages.dev/Icons/app/weibo.png
-#!date=2026-12-21
+#!date=2026-12-21 12:25
 #!loon_version=3.5.1(978)
 
-# 修改说明：修改人 𝗕𝗘𝗔𝗥𝗖𝗨𝗕，修改日期 2026-12-21；原插件 2026-08-30 10:10。
+# 修改说明：修改人 𝗕𝗘𝗔𝗥𝗖𝗨𝗕，修改日期 2026-12-21 12:25；原插件 2026-08-30 10:10。
 # 规则构成：共 82 条（[Rule] 30 + [Rewrite] 23 + [Script] 29），29 条脚本规则全部指向本仓库。
 # 外部依赖已 vendor：rucu6_weibo.js（原 ifflagged/Romeo）已镜像到本仓库根目录，
 #   不再依赖任何第三方仓库，对方删库不影响本插件。
