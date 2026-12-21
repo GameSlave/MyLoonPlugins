@@ -1,0 +1,192 @@
+{
+  "cases": [
+    {
+      "name": "全局清理:AI入口开关置关/对象删除,reward条,会员字段,昵称后缀,推广追踪",
+      "url": "https://api.weibo.cn/2/unknown/endpoint",
+      "body": {
+        "ai_search": true,
+        "ai_search_config": {
+          "x": 1
+        },
+        "ai_summary_oid": "keep-me",
+        "reward_info": {},
+        "loyal_fans_guide_info": {},
+        "user": {
+          "id": 2,
+          "idstr": "2",
+          "screen_name": "甲",
+          "following": true,
+          "follow_me": false,
+          "verified": true,
+          "verified_type_ext": 1,
+          "mbtype": 12,
+          "mbrank": 5,
+          "svip": 1,
+          "icons": [
+            {
+              "x": 1
+            }
+          ],
+          "badge": "b",
+          "cardid": "c"
+        },
+        "screen_name_suffix_new": [
+          {
+            "content": "x"
+          }
+        ],
+        "mblog": {
+          "promotion": {
+            "ad_source": "s",
+            "monitor_url": [
+              "u"
+            ],
+            "type": "ad"
+          },
+          "tail_incentives": {},
+          "ad_info": {},
+          "extend_info": {
+            "darwin_tag_ad": {},
+            "keep": 1
+          },
+          "menus": [
+            {
+              "type": "mblog_menus_custom",
+              "mblog_menu_type": "ai_search_analysis",
+              "name": "问智搜"
+            },
+            {
+              "type": "link",
+              "title": "复制链接"
+            }
+          ]
+        },
+        "keep": 1
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "ai_search",
+            "eq": false
+          },
+          {
+            "path": "ai_search_config",
+            "absent": true
+          },
+          {
+            "path": "ai_summary_oid",
+            "eq": "keep-me"
+          },
+          {
+            "path": "reward_info",
+            "absent": true
+          },
+          {
+            "path": "loyal_fans_guide_info",
+            "absent": true
+          },
+          {
+            "path": "user.mbtype",
+            "absent": true
+          },
+          {
+            "path": "user.icons",
+            "absent": true
+          },
+          {
+            "path": "user.following",
+            "eq": true
+          },
+          {
+            "path": "screen_name_suffix_new",
+            "absent": true
+          },
+          {
+            "path": "mblog.promotion",
+            "eq": {
+              "monitor_url": []
+            }
+          },
+          {
+            "path": "mblog.tail_incentives",
+            "absent": true
+          },
+          {
+            "path": "mblog.ad_info",
+            "absent": true
+          },
+          {
+            "path": "mblog.extend_info.darwin_tag_ad",
+            "absent": true
+          },
+          {
+            "path": "mblog.extend_info.keep",
+            "eq": 1
+          },
+          {
+            "path": "mblog.menus.length",
+            "eq": 1
+          },
+          {
+            "path": "mblog.menus[0].title",
+            "eq": "复制链接"
+          },
+          {
+            "path": "keep",
+            "eq": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "全局清理不误伤功能字段:level/tag/icon保留",
+      "url": "https://api.weibo.cn/2/unknown/endpoint",
+      "body": {
+        "data": {
+          "level": 3,
+          "tag": "清晰度",
+          "icon": "i",
+          "user": {
+            "id": 2,
+            "idstr": "2",
+            "screen_name": "甲",
+            "following": true,
+            "follow_me": false,
+            "verified": true,
+            "verified_type_ext": 1,
+            "mbtype": 12,
+            "mbrank": 5,
+            "svip": 1,
+            "icons": [
+              {
+                "x": 1
+              }
+            ],
+            "badge": "b",
+            "cardid": "c"
+          }
+        }
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "data.level",
+            "eq": 3
+          },
+          {
+            "path": "data.tag",
+            "eq": "清晰度"
+          },
+          {
+            "path": "data.icon",
+            "eq": "i"
+          },
+          {
+            "path": "data.user.mbtype",
+            "absent": true
+          }
+        ]
+      }
+    }
+  ]
+}

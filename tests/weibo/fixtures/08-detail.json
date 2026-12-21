@@ -1,0 +1,264 @@
+{
+  "cases": [
+    {
+      "name": "详情页:广告卡/铁粉卡/关注推荐组过滤,关注弹窗与红包删除,作者徽章清理",
+      "url": "https://api.weibo.cn/2/statuses/container_detail?id=1",
+      "body": {
+        "pageHeader": {
+          "data": {
+            "items": [
+              {
+                "category": "card",
+                "data": {
+                  "is_ad_card": 1
+                }
+              },
+              {
+                "category": "card",
+                "data": {
+                  "card_type": 227
+                }
+              },
+              {
+                "category": "group",
+                "items": [
+                  {
+                    "x": 1
+                  }
+                ]
+              },
+              {
+                "category": "card",
+                "data": {
+                  "id": 9
+                }
+              }
+            ]
+          }
+        },
+        "detailInfo": {
+          "extend": {
+            "follow_data": {},
+            "sharecontent": {}
+          },
+          "status": {
+            "id": 1,
+            "user": {
+              "id": 2,
+              "idstr": "2",
+              "screen_name": "甲",
+              "following": true,
+              "follow_me": false,
+              "verified": true,
+              "verified_type_ext": 1,
+              "mbtype": 12,
+              "mbrank": 5,
+              "svip": 1,
+              "icons": [
+                {
+                  "x": 1
+                }
+              ],
+              "badge": "b",
+              "cardid": "c"
+            },
+            "voice": {
+              "voice_tags": [
+                "男声"
+              ]
+            },
+            "bottom_bar_dyna": {
+              "cell_item": {
+                "type": "detailBottomBarDefaultButtonStyle_floating_left_side",
+                "ai_search": {}
+              }
+            }
+          }
+        },
+        "voice_real": {
+          "voice": {
+            "url": "https://example.com/a.mp3"
+          }
+        }
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "pageHeader.data.items.length",
+            "eq": 1
+          },
+          {
+            "path": "pageHeader.data.items[0].data.id",
+            "eq": 9
+          },
+          {
+            "path": "detailInfo.extend.follow_data",
+            "absent": true
+          },
+          {
+            "path": "detailInfo.extend.sharecontent",
+            "absent": true
+          },
+          {
+            "path": "detailInfo.status.user.mbtype",
+            "absent": true
+          },
+          {
+            "path": "detailInfo.status.user.following",
+            "eq": true
+          },
+          {
+            "path": "detailInfo.status.voice",
+            "absent": true
+          },
+          {
+            "path": "detailInfo.status.bottom_bar_dyna.cell_item.type",
+            "eq": "detailBottomBarDefaultButtonStyle"
+          },
+          {
+            "path": "detailInfo.status.bottom_bar_dyna.cell_item.ai_search",
+            "absent": true
+          },
+          {
+            "path": "voice_real.voice.url",
+            "exists": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "详情评论:trend/智搜总结/智搜伪装评论过滤",
+      "url": "https://api.weibo.cn/2/statuses/container_detail_comment?id=1",
+      "body": {
+        "items": [
+          {
+            "type": "trend",
+            "data": {}
+          },
+          {
+            "type": "comment",
+            "data": {
+              "id": 1,
+              "card_type": 236
+            }
+          },
+          {
+            "type": "comment",
+            "data": {
+              "id": 2,
+              "user": {
+                "id": 2,
+                "idstr": "2",
+                "screen_name": "甲",
+                "following": true,
+                "follow_me": false,
+                "verified": true,
+                "verified_type_ext": 1,
+                "mbtype": 12,
+                "mbrank": 5,
+                "svip": 1,
+                "icons": [
+                  {
+                    "x": 1
+                  }
+                ],
+                "badge": "b",
+                "cardid": "c"
+              }
+            },
+            "items": [
+              {
+                "data": {
+                  "id": 3,
+                  "user": {
+                    "name": "微博智搜"
+                  }
+                }
+              },
+              {
+                "data": {
+                  "id": 4
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "items.length",
+            "eq": 1
+          },
+          {
+            "path": "items[0].data.id",
+            "eq": 2
+          },
+          {
+            "path": "items[0].items.length",
+            "eq": 1
+          },
+          {
+            "path": "items[0].items[0].data.id",
+            "eq": 4
+          },
+          {
+            "path": "items[0].data.user.mbtype",
+            "absent": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "comments_expand_child:头像挂件清理",
+      "url": "https://api.weibo.cn/2/statuses/comments_expand_child",
+      "body": {
+        "items": [
+          {
+            "data": {
+              "id": 1,
+              "buttons": [
+                1
+              ],
+              "user": {
+                "id": 2,
+                "idstr": "2",
+                "screen_name": "甲",
+                "following": true,
+                "follow_me": false,
+                "verified": true,
+                "verified_type_ext": 1,
+                "mbtype": 12,
+                "mbrank": 5,
+                "svip": 1,
+                "icons": [
+                  {
+                    "x": 1
+                  }
+                ],
+                "badge": "b",
+                "cardid": "c"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "items[0].data.buttons",
+            "absent": true
+          },
+          {
+            "path": "items[0].data.user.mbtype",
+            "absent": true
+          },
+          {
+            "path": "items[0].data.user.following",
+            "eq": true
+          }
+        ]
+      }
+    }
+  ]
+}

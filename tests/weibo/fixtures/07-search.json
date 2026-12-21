@@ -1,0 +1,289 @@
+{
+  "cases": [
+    {
+      "name": "search/finder:频道白名单,搜索填充词清空,广告卡过滤",
+      "url": "https://api.weibo.cn/2/search/finder",
+      "body": {
+        "header": {
+          "insert_data": {}
+        },
+        "channelInfo": {
+          "moreChannels": {},
+          "channels": [
+            {
+              "key": "band_channel",
+              "payload": {
+                "loadedInfo": {
+                  "searchBarContent": [
+                    "词"
+                  ],
+                  "searchBarStyleInfo": {}
+                },
+                "items": [
+                  {
+                    "category": "feed",
+                    "data": {
+                      "id": 1,
+                      "is_ad": 1
+                    }
+                  },
+                  {
+                    "category": "card",
+                    "data": {
+                      "card_type": 19
+                    }
+                  },
+                  {
+                    "category": "feed",
+                    "data": {
+                      "id": 2,
+                      "user": {
+                        "id": 2,
+                        "idstr": "2",
+                        "screen_name": "甲",
+                        "following": true,
+                        "follow_me": false,
+                        "verified": true,
+                        "verified_type_ext": 1,
+                        "mbtype": 12,
+                        "mbrank": 5,
+                        "svip": 1,
+                        "icons": [
+                          {
+                            "x": 1
+                          }
+                        ],
+                        "badge": "b",
+                        "cardid": "c"
+                      }
+                    }
+                  },
+                  {
+                    "category": "cell",
+                    "data": {
+                      "id": 3
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "key": "video_channel",
+              "payload": {}
+            }
+          ]
+        }
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "header.insert_data",
+            "absent": true
+          },
+          {
+            "path": "channelInfo.moreChannels",
+            "absent": true
+          },
+          {
+            "path": "channelInfo.channels.length",
+            "eq": 1
+          },
+          {
+            "path": "channelInfo.channels[0].payload.loadedInfo.searchBarContent.length",
+            "eq": 0
+          },
+          {
+            "path": "channelInfo.channels[0].payload.loadedInfo.searchBarStyleInfo",
+            "absent": true
+          },
+          {
+            "path": "channelInfo.channels[0].payload.items.length",
+            "eq": 2
+          },
+          {
+            "path": "channelInfo.channels[0].payload.items[0].data.id",
+            "eq": 2
+          },
+          {
+            "path": "channelInfo.channels[0].payload.items[0].data.user.mbtype",
+            "absent": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "search/container_timeline:feed广告/card广告/group广告卡过滤",
+      "url": "https://api.weibo.cn/2/search/container_timeline",
+      "body": {
+        "loadedInfo": {},
+        "items": [
+          {
+            "category": "feed",
+            "data": {
+              "id": 1,
+              "mblogtypename": "热推"
+            }
+          },
+          {
+            "category": "card",
+            "data": {
+              "itemid": "ads_slide"
+            }
+          },
+          {
+            "category": "group",
+            "items": [
+              {
+                "data": {
+                  "card_type": 118
+                }
+              },
+              {
+                "data": {
+                  "id": 5
+                }
+              }
+            ]
+          },
+          {
+            "category": "group",
+            "item_category": "insert_item",
+            "items": []
+          }
+        ]
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "loadedInfo",
+            "absent": true
+          },
+          {
+            "path": "items.length",
+            "eq": 1
+          },
+          {
+            "path": "items[0].items.length",
+            "eq": 1
+          },
+          {
+            "path": "items[0].items[0].data.id",
+            "eq": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "searchall:广告卡/品牌广告/大家都在问过滤,正常mblog保留",
+      "url": "https://api.weibo.cn/2/searchall",
+      "body": {
+        "header": {
+          "data": {
+            "bg_img": "x",
+            "keep": 1
+          }
+        },
+        "cards": [
+          {
+            "card_group": [
+              {
+                "card_type": 22
+              },
+              {
+                "card_type": 42,
+                "title_extra_text": "广告"
+              },
+              {
+                "card_type": 9,
+                "mblog": {
+                  "id": 1,
+                  "is_ad": 1
+                }
+              },
+              {
+                "card_type": 9,
+                "mblog": {
+                  "id": 2,
+                  "user": {
+                    "id": 2,
+                    "idstr": "2",
+                    "screen_name": "甲",
+                    "following": true,
+                    "follow_me": false,
+                    "verified": true,
+                    "verified_type_ext": 1,
+                    "mbtype": 12,
+                    "mbrank": 5,
+                    "svip": 1,
+                    "icons": [
+                      {
+                        "x": 1
+                      }
+                    ],
+                    "badge": "b",
+                    "cardid": "c"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "items": [
+          {
+            "category": "group",
+            "items": [
+              {
+                "data": {
+                  "card_type": 101
+                }
+              },
+              {
+                "data": {
+                  "card_type": 42,
+                  "is_ads": true
+                }
+              },
+              {
+                "data": {
+                  "id": 6
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "header.data.bg_img",
+            "absent": true
+          },
+          {
+            "path": "header.data.keep",
+            "eq": 1
+          },
+          {
+            "path": "cards[0].card_group.length",
+            "eq": 1
+          },
+          {
+            "path": "cards[0].card_group[0].mblog.id",
+            "eq": 2
+          },
+          {
+            "path": "cards[0].card_group[0].mblog.user.mbtype",
+            "absent": true
+          },
+          {
+            "path": "items[0].items.length",
+            "eq": 1
+          },
+          {
+            "path": "items[0].items[0].data.id",
+            "eq": 6
+          }
+        ]
+      }
+    }
+  ]
+}
