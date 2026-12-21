@@ -1,0 +1,144 @@
+{
+  "cases": [
+    {
+      "name": "container/asyn:感兴趣超话/横版博主/商家卡过滤",
+      "url": "https://api.weibo.cn/2/container/asyn",
+      "body": {
+        "items": [
+          {
+            "itemId": "infeed_may_interest_in_x",
+            "data": {}
+          },
+          {
+            "itemId": null,
+            "data": {}
+          },
+          {
+            "itemId": "ok",
+            "data": {
+              "id": 1
+            },
+            "items": [
+              {
+                "data": {
+                  "itemid": "",
+                  "card_type": "22"
+                }
+              },
+              {
+                "data": {
+                  "itemid": "Square_HotHuati",
+                  "card_type": 17
+                }
+              },
+              {
+                "data": {
+                  "id": 7
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "items.length",
+            "eq": 1
+          },
+          {
+            "path": "items[0].items.length",
+            "eq": 1
+          },
+          {
+            "path": "items[0].items[0].data.id",
+            "eq": 7
+          }
+        ]
+      }
+    },
+    {
+      "name": "flowlist:关注页推荐/超话tab移除",
+      "url": "https://api.weibo.cn/2/flowlist",
+      "body": {
+        "items": [],
+        "channelInfo": {
+          "channels": [
+            {
+              "flowId": "a_selfrecomm"
+            },
+            {
+              "flowId": "b_chaohua"
+            },
+            {
+              "flowId": "c_follow"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "channelInfo.channels.length",
+            "eq": 1
+          },
+          {
+            "path": "channelInfo.channels[0].flowId",
+            "eq": "c_follow"
+          }
+        ]
+      }
+    },
+    {
+      "name": "flowpage:推送提示/推广热搜/置顶热搜过滤",
+      "url": "https://api.weibo.cn/2/flowpage",
+      "body": {
+        "items": [
+          {
+            "data": {
+              "itemid": "hot-search-push-notice"
+            }
+          },
+          {
+            "data": {
+              "id": 1
+            },
+            "items": [
+              {
+                "data": {
+                  "promotion": {}
+                }
+              },
+              {
+                "data": {
+                  "pic": "x_img_search_stick_y"
+                }
+              },
+              {
+                "data": {
+                  "id": 8
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "items.length",
+            "eq": 1
+          },
+          {
+            "path": "items[0].items.length",
+            "eq": 1
+          },
+          {
+            "path": "items[0].items[0].data.id",
+            "eq": 8
+          }
+        ]
+      }
+    }
+  ]
+}

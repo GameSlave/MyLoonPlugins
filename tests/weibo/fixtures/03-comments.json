@@ -1,0 +1,198 @@
+{
+  "cases": [
+    {
+      "name": "评论:广告/推荐位/伪装评论过滤,徽章窄口径,following保留",
+      "url": "https://api.weibo.cn/2/comments/build_comments",
+      "body": {
+        "datas": [
+          {
+            "type": 0,
+            "data": {
+              "id": 1,
+              "text": "hi",
+              "icon": "keep-icon",
+              "tag": "keep-tag",
+              "tags": [
+                "t"
+              ],
+              "level": 5,
+              "credit": 9,
+              "badge": "drop",
+              "comment_badge": "drop",
+              "comment_bubble": {},
+              "user": {
+                "id": 2,
+                "idstr": "2",
+                "screen_name": "甲",
+                "following": true,
+                "follow_me": false,
+                "verified": true,
+                "verified_type_ext": 1,
+                "mbtype": 12,
+                "mbrank": 5,
+                "svip": 1,
+                "icons": [
+                  {
+                    "x": 1
+                  }
+                ],
+                "badge": "b",
+                "cardid": "c"
+              }
+            }
+          },
+          {
+            "type": 0,
+            "data": {
+              "id": 2,
+              "is_ad": 1
+            }
+          },
+          {
+            "type": 6,
+            "data": {
+              "id": 3
+            }
+          },
+          {
+            "type": 0,
+            "adType": 1,
+            "data": {
+              "id": 4
+            }
+          },
+          {
+            "type": 0,
+            "data": {
+              "id": 5,
+              "user": {
+                "id": 9,
+                "name": "超话社区"
+              }
+            }
+          },
+          {
+            "type": 0,
+            "data": {
+              "id": 6,
+              "is_ads": true
+            }
+          }
+        ],
+        "ok": 1
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "datas.length",
+            "eq": 1
+          },
+          {
+            "path": "datas[0].data.id",
+            "eq": 1
+          },
+          {
+            "path": "datas[0].data.icon",
+            "eq": "keep-icon"
+          },
+          {
+            "path": "datas[0].data.tag",
+            "eq": "keep-tag"
+          },
+          {
+            "path": "datas[0].data.level",
+            "eq": 5
+          },
+          {
+            "path": "datas[0].data.credit",
+            "eq": 9
+          },
+          {
+            "path": "datas[0].data.badge",
+            "absent": true
+          },
+          {
+            "path": "datas[0].data.comment_badge",
+            "absent": true
+          },
+          {
+            "path": "datas[0].data.comment_bubble",
+            "absent": true
+          },
+          {
+            "path": "datas[0].data.user.following",
+            "eq": true
+          },
+          {
+            "path": "datas[0].data.user.idstr",
+            "eq": "2"
+          },
+          {
+            "path": "datas[0].data.user.verified_type_ext",
+            "eq": 1
+          },
+          {
+            "path": "datas[0].data.user.mbtype",
+            "absent": true
+          },
+          {
+            "path": "datas[0].data.user.icons",
+            "absent": true
+          },
+          {
+            "path": "datas[0].data.user.badge",
+            "absent": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "root_comments:伪装评论与广告过滤",
+      "url": "https://api.weibo.cn/2/comments/build_comments",
+      "body": {
+        "root_comments": [
+          {
+            "id": 1,
+            "comment_bubble": {},
+            "user": {
+              "id": 2,
+              "name": "乙",
+              "mbtype": 3
+            }
+          },
+          {
+            "id": 2,
+            "user": {
+              "id": 3,
+              "name": "微博视频"
+            }
+          },
+          {
+            "id": 3,
+            "mblogtypename": "广告"
+          }
+        ]
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "root_comments.length",
+            "eq": 1
+          },
+          {
+            "path": "root_comments[0].id",
+            "eq": 1
+          },
+          {
+            "path": "root_comments[0].comment_bubble",
+            "absent": true
+          },
+          {
+            "path": "root_comments[0].user.mbtype",
+            "absent": true
+          }
+        ]
+      }
+    }
+  ]
+}

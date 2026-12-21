@@ -1,0 +1,230 @@
+{
+  "cases": [
+    {
+      "name": "视频频道:只留推荐,红包与右上角按钮清空",
+      "url": "https://api.weibo.cn/2/video/home_channels",
+      "body": {
+        "channelInfo": {
+          "channels": [
+            {
+              "title": "播客"
+            },
+            {
+              "title": "短剧"
+            },
+            {
+              "title": "推荐"
+            }
+          ]
+        },
+        "loadedInfo": {
+          "redPacketInfo": {
+            "x": 1
+          }
+        },
+        "pageTitle": {
+          "data": {
+            "infos": {
+              "a": {
+                "button_configs_right": [
+                  1
+                ]
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "channelInfo.channels.length",
+            "eq": 1
+          },
+          {
+            "path": "channelInfo.channels[0].title",
+            "eq": "推荐"
+          },
+          {
+            "path": "loadedInfo.redPacketInfo",
+            "eq": {}
+          },
+          {
+            "path": "pageTitle.data.infos.a.button_configs_right.length",
+            "eq": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "视频频道安全约束:识别不到推荐时不动频道",
+      "url": "https://api.weibo.cn/2/video/home_channels",
+      "body": {
+        "channelInfo": {
+          "channels": [
+            {
+              "title": "播客"
+            },
+            {
+              "title": "短剧"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "channelInfo.channels.length",
+            "eq": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "视频流:is_ad/is_ads过滤,promotion.type数字不误杀,商品橱窗清空",
+      "url": "https://api.weibo.cn/2/video/flow_stream",
+      "body": {
+        "items": [
+          {
+            "data": {
+              "id": 1,
+              "is_ad": 1
+            }
+          },
+          {
+            "data": {
+              "id": 2,
+              "is_ads": true
+            }
+          },
+          {
+            "data": {
+              "id": 3,
+              "promotion": {
+                "type": 123
+              }
+            }
+          },
+          {
+            "data": {
+              "id": 4,
+              "extend_info": {
+                "shopwindow_cards": [
+                  1
+                ],
+                "keep": 1
+              },
+              "video_info": {
+                "shopping": [
+                  1
+                ]
+              },
+              "user": {
+                "id": 2,
+                "idstr": "2",
+                "screen_name": "甲",
+                "following": true,
+                "follow_me": false,
+                "verified": true,
+                "verified_type_ext": 1,
+                "mbtype": 12,
+                "mbrank": 5,
+                "svip": 1,
+                "icons": [
+                  {
+                    "x": 1
+                  }
+                ],
+                "badge": "b",
+                "cardid": "c"
+              }
+            }
+          }
+        ],
+        "statuses": [
+          {
+            "id": 5,
+            "is_ad": 1
+          },
+          {
+            "id": 6
+          }
+        ]
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "items.length",
+            "eq": 2
+          },
+          {
+            "path": "items[0].data.id",
+            "eq": 3
+          },
+          {
+            "path": "items[1].data.id",
+            "eq": 4
+          },
+          {
+            "path": "items[1].data.extend_info.shopwindow_cards",
+            "absent": true
+          },
+          {
+            "path": "items[1].data.extend_info.keep",
+            "eq": 1
+          },
+          {
+            "path": "items[1].data.video_info.shopping.length",
+            "eq": 0
+          },
+          {
+            "path": "items[1].data.user.mbtype",
+            "absent": true
+          },
+          {
+            "path": "statuses.length",
+            "eq": 1
+          },
+          {
+            "path": "statuses[0].id",
+            "eq": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "tiny_stream:大家都在搜/悬浮窗清空",
+      "url": "https://api.weibo.cn/2/video/tiny_stream_mid_detail",
+      "body": {
+        "status": {
+          "video_info": {
+            "bottom_banner": {
+              "x": 1
+            },
+            "float_info": {
+              "y": 1
+            },
+            "shopping": [
+              1
+            ]
+          }
+        }
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "status.video_info.bottom_banner",
+            "eq": {}
+          },
+          {
+            "path": "status.video_info.float_info",
+            "eq": {}
+          },
+          {
+            "path": "status.video_info.shopping.length",
+            "eq": 0
+          }
+        ]
+      }
+    }
+  ]
+}

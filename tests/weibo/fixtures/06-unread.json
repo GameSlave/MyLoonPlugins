@@ -1,0 +1,66 @@
+{
+  "cases": [
+    {
+      "name": "未读红点:营销键清零,真实未读保留",
+      "url": "https://api.weibo.cn/2/remind/unread_count",
+      "body": {
+        "attention_follower_cmt": 5,
+        "cmt": 2,
+        "ext": {
+          "jieqian": 3,
+          "jifen": 9,
+          "cmt": 2
+        },
+        "ext_new": {
+          "jieqian": {
+            "count": 4,
+            "text": "借钱"
+          },
+          "RedPackets": {
+            "count": 1,
+            "type": "x"
+          },
+          "cmt": {
+            "count": 7
+          }
+        }
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "attention_follower_cmt",
+            "eq": 5
+          },
+          {
+            "path": "ext.jieqian",
+            "eq": 0
+          },
+          {
+            "path": "ext.jifen",
+            "eq": 0
+          },
+          {
+            "path": "ext.cmt",
+            "eq": 2
+          },
+          {
+            "path": "ext_new.jieqian.count",
+            "eq": 0
+          },
+          {
+            "path": "ext_new.jieqian.text",
+            "absent": true
+          },
+          {
+            "path": "ext_new.RedPackets.count",
+            "eq": 0
+          },
+          {
+            "path": "ext_new.cmt.count",
+            "eq": 7
+          }
+        ]
+      }
+    }
+  ]
+}

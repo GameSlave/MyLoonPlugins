@@ -1,0 +1,315 @@
+{
+  "cases": [
+    {
+      "name": "首页推荐:ad/trends删除,非feed推广与广告过滤",
+      "url": "https://api.weibo.cn/2/statuses/container_timeline_hot",
+      "body": {
+        "ad": {},
+        "trends": {},
+        "headers": {},
+        "items": [
+          {
+            "category": "feed",
+            "data": {
+              "id": 1,
+              "user": {
+                "id": 2,
+                "idstr": "2",
+                "screen_name": "甲",
+                "following": true,
+                "follow_me": false,
+                "verified": true,
+                "verified_type_ext": 1,
+                "mbtype": 12,
+                "mbrank": 5,
+                "svip": 1,
+                "icons": [
+                  {
+                    "x": 1
+                  }
+                ],
+                "badge": "b",
+                "cardid": "c"
+              }
+            }
+          },
+          {
+            "category": "card",
+            "data": {
+              "id": 2
+            }
+          },
+          {
+            "category": "feed",
+            "data": {
+              "id": 3,
+              "readtimetype": "adMblog"
+            }
+          }
+        ],
+        "statuses": [
+          {
+            "id": 4,
+            "is_ads": true
+          },
+          {
+            "id": 5
+          }
+        ]
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "ad",
+            "absent": true
+          },
+          {
+            "path": "trends",
+            "absent": true
+          },
+          {
+            "path": "items.length",
+            "eq": 1
+          },
+          {
+            "path": "items[0].data.id",
+            "eq": 1
+          },
+          {
+            "path": "statuses.length",
+            "eq": 1
+          },
+          {
+            "path": "statuses[0].id",
+            "eq": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "关注流:未关注博主/广告过滤,tag_struct清空",
+      "url": "https://api.weibo.cn/2/statuses/container_timeline?x=1",
+      "body": {
+        "loadedInfo": {
+          "headers": {}
+        },
+        "common_struct": {},
+        "items": [
+          {
+            "category": "feed",
+            "data": {
+              "id": 1,
+              "user": {
+                "id": 2,
+                "screen_name": "甲",
+                "following": false
+              }
+            }
+          },
+          {
+            "category": "feed",
+            "data": {
+              "id": 2,
+              "is_ad": 1
+            }
+          },
+          {
+            "category": "feed",
+            "data": {
+              "id": 3,
+              "tag_struct": [
+                {
+                  "x": 1
+                }
+              ],
+              "user": {
+                "id": 2,
+                "idstr": "2",
+                "screen_name": "甲",
+                "following": true,
+                "follow_me": false,
+                "verified": true,
+                "verified_type_ext": 1,
+                "mbtype": 12,
+                "mbrank": 5,
+                "svip": 1,
+                "icons": [
+                  {
+                    "x": 1
+                  }
+                ],
+                "badge": "b",
+                "cardid": "c"
+              }
+            }
+          },
+          {
+            "category": "feedBiz",
+            "data": {
+              "id": 4
+            }
+          }
+        ]
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "loadedInfo.headers",
+            "absent": true
+          },
+          {
+            "path": "common_struct",
+            "absent": true
+          },
+          {
+            "path": "items.length",
+            "eq": 2
+          },
+          {
+            "path": "items[0].data.id",
+            "eq": 3
+          },
+          {
+            "path": "items[0].data.tag_struct.length",
+            "eq": 0
+          },
+          {
+            "path": "items[1].data.id",
+            "eq": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "超话流:广告feed/感兴趣超话卡过滤,热词清空",
+      "url": "https://api.weibo.cn/2/statuses/container_timeline_topic?x=1",
+      "body": {
+        "items": [
+          {
+            "category": "feed",
+            "data": {
+              "id": 1,
+              "mblogtypename": "广告"
+            }
+          },
+          {
+            "category": "feed",
+            "data": {
+              "id": 2,
+              "user": {
+                "id": 2,
+                "idstr": "2",
+                "screen_name": "甲",
+                "following": true,
+                "follow_me": false,
+                "verified": true,
+                "verified_type_ext": 1,
+                "mbtype": 12,
+                "mbrank": 5,
+                "svip": 1,
+                "icons": [
+                  {
+                    "x": 1
+                  }
+                ],
+                "badge": "b",
+                "cardid": "c"
+              }
+            }
+          },
+          {
+            "category": "card",
+            "data": {
+              "card_type": 4
+            }
+          },
+          {
+            "category": "card",
+            "data": {
+              "card_type": 31,
+              "hotwords": [
+                {
+                  "word": "热"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "items.length",
+            "eq": 2
+          },
+          {
+            "path": "items[0].data.id",
+            "eq": 2
+          },
+          {
+            "path": "items[1].data.hotwords.length",
+            "eq": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "话题页:广告mblogtypename过滤,用户徽章清理",
+      "url": "https://api.weibo.cn/2/statuses/container_timeline_topicpage",
+      "body": {
+        "items": [
+          {
+            "data": {
+              "id": 1,
+              "mblogtypename": "广告"
+            }
+          },
+          {
+            "data": {
+              "id": 2,
+              "user": {
+                "id": 2,
+                "idstr": "2",
+                "screen_name": "甲",
+                "following": true,
+                "follow_me": false,
+                "verified": true,
+                "verified_type_ext": 1,
+                "mbtype": 12,
+                "mbrank": 5,
+                "svip": 1,
+                "icons": [
+                  {
+                    "x": 1
+                  }
+                ],
+                "badge": "b",
+                "cardid": "c"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "items.length",
+            "eq": 1
+          },
+          {
+            "path": "items[0].data.id",
+            "eq": 2
+          },
+          {
+            "path": "items[0].data.user.mbtype",
+            "absent": true
+          },
+          {
+            "path": "items[0].data.user.following",
+            "eq": true
+          }
+        ]
+      }
+    }
+  ]
+}

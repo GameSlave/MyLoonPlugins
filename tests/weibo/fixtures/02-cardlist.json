@@ -1,0 +1,95 @@
+{
+  "cases": [
+    {
+      "name": "发现页:猜你想搜/视频轮播/热搜卡过滤,正常卡保留,top删除",
+      "url": "https://api.weibo.cn/2/cardlist",
+      "body": {
+        "top": {
+          "x": 1
+        },
+        "cards": [
+          {
+            "card_type": 17,
+            "title": "猜你想搜"
+          },
+          {
+            "card_type": 9,
+            "card_group": [
+              {
+                "card_type": 120
+              },
+              {
+                "card_type": 6
+              },
+              {
+                "card_type": 58
+              },
+              {
+                "card_type": 9,
+                "mblog": {
+                  "id": 1,
+                  "buttons": [
+                    1
+                  ],
+                  "user": {
+                    "id": 2,
+                    "idstr": "2",
+                    "screen_name": "甲",
+                    "following": true,
+                    "follow_me": false,
+                    "verified": true,
+                    "verified_type_ext": 1,
+                    "mbtype": 12,
+                    "mbrank": 5,
+                    "svip": 1,
+                    "icons": [
+                      {
+                        "x": 1
+                      }
+                    ],
+                    "badge": "b",
+                    "cardid": "c"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "card_type": 9,
+            "mblog": {
+              "id": 2
+            }
+          }
+        ]
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "top",
+            "absent": true
+          },
+          {
+            "path": "cards.length",
+            "eq": 2
+          },
+          {
+            "path": "cards[0].card_group.length",
+            "eq": 1
+          },
+          {
+            "path": "cards[0].card_group[0].mblog.id",
+            "eq": 1
+          },
+          {
+            "path": "cards[0].card_group[0].mblog.buttons",
+            "absent": true
+          },
+          {
+            "path": "cards[1].mblog.id",
+            "eq": 2
+          }
+        ]
+      }
+    }
+  ]
+}
