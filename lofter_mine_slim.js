@@ -22,7 +22,7 @@
  * 去掉：其余 14 个入口 + 游戏横幅 + 虚拟恋人卡片 + 钱包促销条。
  *
  * @author SlackOff[https://github.com/GameSlave]
- * @date 2026-12-12 16:02
+ * @date 2026-12-22 08:55
  */
 
 var KEEP_TITLES = ['创作者中心', '提问箱', '草稿箱', '我的钱包', '帮助与投诉'];
@@ -33,6 +33,7 @@ try {
   if (!r || typeof r !== 'object') {
     $done({});
   } else {
+    var bail = false;
     if (Object.prototype.toString.call(r.myApps) === '[object Array]') {
       var kept = [];
       for (var i = 0; i < r.myApps.length; i++) {
@@ -40,8 +41,17 @@ try {
         if (app && KEEP_TITLES.indexOf(app.title) >= 0) kept.push(app);
       }
       console.log('LOFTER 我的页入口：' + r.myApps.length + ' -> ' + kept.length);
-      r.myApps = kept;
+      if (kept.length === 0 && r.myApps.length > 0) {
+        // 白名单零命中：多半是官方改名，放行原响应，避免入口被删光
+        console.log('lofter_mine_slim 白名单零命中，熔断放行原响应');
+        bail = true;
+      } else {
+        r.myApps = kept;
+      }
     }
+    if (bail) {
+      $done({});
+    } else {
 
     // 页内游戏/活动横幅
     r.gameOpen = 0;
@@ -59,6 +69,7 @@ try {
     }
 
     $done({ body: JSON.stringify(data) });
+    }
   }
 } catch (e) {
   console.log('lofter_mine_slim 异常，放行原响应：' + e);
