@@ -27,7 +27,7 @@ const prevPath = argVal("--prev") ? path.resolve(argVal("--prev")) : (versions[1
 const scriptSrc = fs.readFileSync(scriptPath, "utf8");
 
 // 用 vm 模拟 Loon 全局 $request/$response/$done 跑一次脚本
-function runScript(src, url, body) {
+function runScript(src, url, body, argument) {
   let done = null, err = null;
   const ctx = {
     console,
@@ -35,6 +35,7 @@ function runScript(src, url, body) {
     $response: { body: typeof body === "string" ? body : JSON.stringify(body) },
     $done: (r) => { done = r || {}; },
   };
+  if (argument !== undefined) ctx.$argument = argument;
   vm.createContext(ctx);
   try { vm.runInContext(src, ctx, { timeout: 5000 }); } catch (e) { err = e; }
   let out = null;
@@ -168,11 +169,72 @@ function runCorpus() {
   return files.length;
 }
 
+// ---------- v35 开关: 单独关掉时对应功能恢复、其他功能不受影响 ----------
+function runSwitches() {
+  const U = "https://api.weibo.cn";
+  const globalBody = () => ({
+    ai_search: true, ai_search_config: { x: 1 }, reward_info: {}, loyal_fans_guide_info: {},
+    user: { id: 2, idstr: "2", screen_name: "甲", following: true, mbtype: 12, icons: [{ x: 1 }], badge: "b" },
+    mblog: { promotion: { ad_source: "s", monitor_url: ["u"] }, menus: [
+      { type: "mblog_menus_custom", mblog_menu_type: "ai_search_analysis", name: "问智搜" },
+      { type: "link", title: "复制链接" } ] },
+  });
+  const cases = [
+    ["开关 badge 关: 会员字段保留, AI/推广清理不受影响", U + "/2/unknown/endpoint", globalBody(), { badge: false },
+      [["user.mbtype", 12], ["user.badge", "b"], ["ai_search", false], ["mblog.promotion", { monitor_url: [] }]]],
+    ["开关 ai 关: AI 入口保留, reward 清理不受影响", U + "/2/unknown/endpoint", globalBody(), { ai: false },
+      [["ai_search", true], ["ai_search_config", { x: 1 }], ["mblog.menus.length", 2], ["reward_info", undefined]]],
+    ["开关 reward 关: 真爱粉条保留, AI 清理不受影响", U + "/2/unknown/endpoint", globalBody(), { reward: false },
+      [["reward_info", {}], ["loyal_fans_guide_info", {}], ["ai_search", false]]],
+    ["开关 listen 关: 听微博入口保留", U + "/2/statuses/container_detail?x=1",
+      { voice: { voice_tags: ["男声"] }, audio_ability: 3, reward_info: {} }, { listen: false },
+      [["voice.voice_tags.length", 1], ["audio_ability", 3], ["reward_info", undefined]]],
+    ["开关 listen 开(默认): 听微博入口删除", U + "/2/statuses/container_detail?x=1",
+      { voice: { voice_tags: ["男声"] }, audio_ability: 3 }, undefined,
+      [["voice", undefined], ["audio_ability", 0]]],
+    ["安全约束: 听微博含真实音频 URL 时不删", U + "/2/statuses/container_detail?x=1",
+      { voice: { url: "https://example.com/a.mp3" } }, undefined,
+      [["voice.url", "https://example.com/a.mp3"]]],
+    ["开关 guess 关: 猜你想搜保留, 关注按钮清理不受影响", U + "/2/cardlist",
+      { cards: [{ card_type: 17, title: "猜你想搜" }, { card_type: 9, mblog: { id: 1, buttons: [1] } }] }, { guess: false },
+      [["cards.length", 2], ["cards[1].mblog.buttons", undefined]]],
+    ["开关 unread 关: 营销红点保留", U + "/2/remind/unread_count",
+      { ext: { jieqian: 3 }, ext_new: { jieqian: { count: 4, text: "借钱" } } }, { unread: false },
+      [["ext.jieqian", 3], ["ext_new.jieqian.count", 4], ["ext_new.jieqian.text", "借钱"]]],
+    ["开关 video 关: 视频频道/红包保留", U + "/2/video/home_channels",
+      { channelInfo: { channels: [{ title: "播客" }, { title: "短剧" }, { title: "推荐" }] },
+        loadedInfo: { redPacketInfo: { x: 1 } } }, { video: false },
+      [["channelInfo.channels.length", 3], ["loadedInfo.redPacketInfo", { x: 1 }]]],
+    ["$argument 字符串形式 badge=false 生效", U + "/2/unknown/endpoint", globalBody(), "badge=false&ai=true",
+      [["user.mbtype", 12], ["ai_search", false]]],
+    ["$argument 垃圾字符串(含裸%): 按全开且不抛错", U + "/2/unknown/endpoint", globalBody(), "%bad%",
+      [["ai_search", false], ["user.mbtype", undefined]]],
+    ["$argument 为 null: 按全开", U + "/2/unknown/endpoint", globalBody(), null,
+      [["ai_search", false], ["user.mbtype", undefined]]],
+  ];
+  for (const [name, url, body, argument, checks] of cases) {
+    const r = runScript(scriptSrc, url, body, argument);
+    const problems = [];
+    if (r.err) problems.push("抛错: " + r.err.message);
+    if (r.done === null) problems.push("未调用 $done");
+    for (const [path, eq] of checks) {
+      assertCount++;
+      const got = getPath(r.out, path);
+      if (eq === undefined) { if (got.found) problems.push(`${path} 应不存在`); }
+      else if (JSON.stringify(got.value) !== JSON.stringify(eq))
+        problems.push(`${path} 期望 ${JSON.stringify(eq)}，实际 ${JSON.stringify(got.value)}`);
+    }
+    report(problems.length === 0, "[switch] " + name, problems.join("; "));
+  }
+  return cases.length;
+}
+
 console.log("被测脚本:", path.basename(scriptPath));
 try { new vm.Script(scriptSrc); report(true, "语法检查"); }
 catch (e) { report(false, "语法检查", e.message); }
 const fixtureCases = runFixtures();
+const switchCases = runSwitches();
 const fuzzCases = runFuzz();
 const corpusCases = process.argv.includes("--no-corpus") ? 0 : runCorpus();
-console.log(`\n合计: fixtures ${fixtureCases} 例 + fuzz ${fuzzCases} 例 + corpus ${corpusCases} 条，断言 ${assertCount} 条；通过 ${pass}，失败 ${fail}`);
+console.log(`\n合计: fixtures ${fixtureCases} 例 + 开关 ${switchCases} 例 + fuzz ${fuzzCases} 例 + corpus ${corpusCases} 条，断言 ${assertCount} 条；通过 ${pass}，失败 ${fail}`);
 if (failures.length) { console.log("失败清单:\n - " + failures.join("\n - ")); process.exitCode = 1; }

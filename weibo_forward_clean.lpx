@@ -2,16 +2,28 @@
 #!desc=随时随地刷纯粹的信息流。
 #!author=RuCu6[https://github.com/RuCu6], zmqcherish[https://github.com/zmqcherish], 𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
 #!icon=https://rucu6.pages.dev/Icons/app/weibo.png
-#!date=2026-12-21 22:23
-#!loon_version=3.5.1(978)
+#!date=2026-12-23 22:35
+#!loon_version=3.5.1(983)
 
-# 修改说明：修改人 𝗕𝗘𝗔𝗥𝗖𝗨𝗕，修改日期 2026-12-21 22:23；原插件 2026-08-30 10:10。
+# 修改说明：修改人 𝗕𝗘𝗔𝗥𝗖𝗨𝗕，修改日期 2026-12-23 22:35；原插件 2026-08-30 10:10。
+# v35：新增 7 个开关（见 [Argument]），默认全开、效果与 v34 一致；关掉对应项恢复原样，
+#   方便微博改版时逐项排查。去广告/开屏/推广追踪不设开关，始终开启。
+#   注意：[Rule]/[Rewrite] 层拦截（如视频红包接口）不受开关影响。
 # 规则构成：共 82 条（[Rule] 30 + [Rewrite] 23 + [Script] 29），29 条脚本规则全部指向本仓库。
 # 外部依赖已 vendor：rucu6_weibo.js（原 ifflagged/Romeo）已镜像到本仓库根目录，
 #   不再依赖任何第三方仓库，对方删库不影响本插件。
 # 本仓库脚本负责：去广告、清会员皇冠/铁粉/博主标识（保留认证 V）、去评论/详情/信息流/视频/搜索页的
 #   AI 浮标与「问智搜」、「猜你想搜」、「听微博」、「解锁真爱粉徽章」，
 #   以及未读数营销红点、视频页频道/红包、推广追踪字段、会员标识（含用户主页 users/show）。
+
+[Argument]
+badge = switch,true,tag=会员徽章清理,desc=皇冠/铁粉/博主标识与头像挂件（保留认证 V）
+ai = switch,true,tag=AI 浮标与问智搜,desc=各页 AI 入口、问智搜菜单与卡片、底栏 AI 按钮
+listen = switch,true,tag=听微博,desc=详情页/评论区朗读入口（真实音频微博不删）
+guess = switch,true,tag=猜你想搜,desc=发现页猜你想搜与搜索偏好设置卡片
+reward = switch,true,tag=解锁真爱粉徽章,desc=赞赏分享条与菜单中的赞赏项
+unread = switch,true,tag=营销红点,desc=未读数中的红包/卡券/积分等营销红点清零
+video = switch,true,tag=视频页净化,desc=视频页只留推荐频道并清红包（识别不到推荐时不动）
 
 [Rule]
 # 请求拦截
@@ -97,37 +109,37 @@ request if ${url} ~= /^https:\/\/tqt\.weibo\.cn\/(?:api\/fortune\/decisionMaker|
 
 [Script]
 # 转发区（详情页「转发」tab）：v26 起由本脚本接管（原 weibo_ads.js），保留 type === "forward" 真实转发并清会员标识。
-response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/container_detail_forward\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v34.js") with tag="转发区去广告与会员标识", requires_body=true
+response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/container_detail_forward\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v35.js", {${badge}, ${ai}, ${listen}, ${guess}, ${reward}, ${unread}, ${video}}) with tag="转发区去广告与会员标识", requires_body=true
 # 首页信息流 / 超话 tab（_topic、_topic_hot）/ 话题页（_topicpage、_topicpage_hot）合并为一条
-response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/container_timeline(?:_topic(?:page)?(?:_hot)?|_hot|_unread)?\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v34.js") with tag="信息流/超话/话题页去广告与身份标识", requires_body=true
+response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/container_timeline(?:_topic(?:page)?(?:_hot)?|_hot|_unread)?\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v35.js", {${badge}, ${ai}, ${listen}, ${guess}, ${reward}, ${unread}, ${video}}) with tag="信息流/超话/话题页去广告与身份标识", requires_body=true
 
 response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:client\/publisher_list|push\/active)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/rucu6_weibo.js") with tag="移除首页推广", requires_body=true
 response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/groups\/allgroups\/v2\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/rucu6_weibo.js") with tag="移除首页顶部标签", requires_body=true
 response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/page(?:[?\/]|$)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/rucu6_weibo.js") with tag="移除信息流广告", requires_body=true
-response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/cardlist(?:[?\/]|$)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v34.js") with tag="发现页热搜去广告与猜你想搜", requires_body=true
-response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:comments\/|statuses\/(?:comments_expand_child|container_detail_comment|container_detail_mix))/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v34.js") with tag="评论区去广告与AI入口清理", requires_body=true
-response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:container\/asyn|flowlist|flowpage)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v34.js") with tag="关注页信息流去广告与AI浮标", requires_body=true
+response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/cardlist(?:[?\/]|$)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v35.js", {${badge}, ${ai}, ${listen}, ${guess}, ${reward}, ${unread}, ${video}}) with tag="发现页热搜去广告与猜你想搜", requires_body=true
+response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:comments\/|statuses\/(?:comments_expand_child|container_detail_comment|container_detail_mix))/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v35.js", {${badge}, ${ai}, ${listen}, ${guess}, ${reward}, ${unread}, ${video}}) with tag="评论区去广告与AI入口清理", requires_body=true
+response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:container\/asyn|flowlist|flowpage)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v35.js", {${badge}, ${ai}, ${listen}, ${guess}, ${reward}, ${unread}, ${video}}) with tag="关注页信息流去广告与AI浮标", requires_body=true
 response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/friendships\/(?:create|destroy)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/rucu6_weibo.js") with tag="移除关注、取消关注弹窗", requires_body=true
-response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/profile\/(?:container_timeline|dealatt|me|statuses\/tab|userinfo)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v34.js") with tag="个人主页去广告与AI浮标", requires_body=true
-response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/users\/show\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v34.js") with tag="用户主页会员标识", requires_body=true
+response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/profile\/(?:container_timeline|dealatt|me|statuses\/tab|userinfo)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v35.js", {${badge}, ${ai}, ${listen}, ${guess}, ${reward}, ${unread}, ${video}}) with tag="个人主页去广告与AI浮标", requires_body=true
+response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/users\/show\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v35.js", {${badge}, ${ai}, ${listen}, ${guess}, ${reward}, ${unread}, ${video}}) with tag="用户主页会员标识", requires_body=true
 response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/shproxy\/chaohua\/discovery\/searchactive\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/rucu6_weibo.js") with tag="移除超话搜索页广告", requires_body=true
-response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/container_detail\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v34.js") with tag="详情页去广告与身份标识", requires_body=true
+response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/container_detail\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v35.js", {${badge}, ${ai}, ${listen}, ${guess}, ${reward}, ${unread}, ${video}}) with tag="详情页去广告与身份标识", requires_body=true
 # 转发列表页：v26 起由本脚本接管（原 rucu6_weibo.js），过滤 hot_reposts/reposts 广告并清会员标识。
-response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/repost_timeline/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v34.js") with tag="转发列表去广告与会员标识", requires_body=true
+response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/repost_timeline/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v35.js", {${badge}, ${ai}, ${listen}, ${guess}, ${reward}, ${unread}, ${video}}) with tag="转发列表去广告与会员标识", requires_body=true
 response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/unread_hot_timeline/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/rucu6_weibo.js") with tag="移除信息流广告", requires_body=true
 response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/(?:extend|show)\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/rucu6_weibo.js") with tag="移除微博详情页广告", requires_body=true
 response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/video\/(?:full_screen_stream|tiny_stream_video_list)\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/rucu6_weibo.js") with tag="移除视频流广告", requires_body=true
-response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/video\/(?:tiny_stream_mid_detail|flow_video_list|comment_half_screen|flow_stream|flow_stream_cache)\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v34.js") with tag="视频详情/视频流/视频评论区去AI浮标", requires_body=true
-response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/(?:poor_net|longtext_show_batch)\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v34.js") with tag="弱网缓存/长文去AI浮标与徽章条", requires_body=true
+response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/video\/(?:tiny_stream_mid_detail|flow_video_list|comment_half_screen|flow_stream|flow_stream_cache)\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v35.js", {${badge}, ${ai}, ${listen}, ${guess}, ${reward}, ${unread}, ${video}}) with tag="视频详情/视频流/视频评论区去AI浮标", requires_body=true
+response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/(?:poor_net|longtext_show_batch)\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v35.js", {${badge}, ${ai}, ${listen}, ${guess}, ${reward}, ${unread}, ${video}}) with tag="弱网缓存/长文去AI浮标与徽章条", requires_body=true
 response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/!\/huati\/discovery_home_bottom_channels\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/rucu6_weibo.js") with tag="移除超话顶部标签", requires_body=true
 response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/direct_messages\/user_list\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/rucu6_weibo.js") with tag="移除消息页列表广告", requires_body=true
 response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/messageflow\/notice\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/rucu6_weibo.js") with tag="移除消息页提醒", requires_body=true
 # 未读数营销红点 / 视频页频道与红包
-response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/remind\/unread_count\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v34.js") with tag="未读数营销红点清零", requires_body=true
-response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/video\/home_channels\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v34.js") with tag="视频页频道与红包清理", requires_body=true
+response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/remind\/unread_count\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v35.js", {${badge}, ${ai}, ${listen}, ${guess}, ${reward}, ${unread}, ${video}}) with tag="未读数营销红点清零", requires_body=true
+response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/video\/home_channels\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v35.js", {${badge}, ${ai}, ${listen}, ${guess}, ${reward}, ${unread}, ${video}}) with tag="视频页频道与红包清理", requires_body=true
 
 # 发现页 / 热门信息流 / 搜索结果页（searchall）合并为一条
-response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:search\/(?:container_timeline|finder)|searchall)\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v34.js") with tag="发现/搜索页去广告与AI浮标", requires_body=true
+response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:search\/(?:container_timeline|finder)|searchall)\?/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v35.js", {${badge}, ${ai}, ${listen}, ${guess}, ${reward}, ${unread}, ${video}}) with tag="发现/搜索页去广告与AI浮标", requires_body=true
 response if ${url} ~= /^https:\/\/bootpreload\.uve\.weibo\.com\/v[12]\/ad\/preload/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/rucu6_weibo.js") with tag="移除开屏广告 preload", requires_body=true
 response if ${url} ~= /^https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkad\.php/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/rucu6_weibo.js") with tag="移除开屏广告 sdkad", requires_body=true
 response if ${url} ~= /^https:\/\/wbapp\.uve\.weibo\.com\/(?:preload\/get_ad|wbapplua\/wbpullad\.lua)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/rucu6_weibo.js") with tag="移除开屏广告 wbapplua", requires_body=true
