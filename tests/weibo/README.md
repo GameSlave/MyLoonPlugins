@@ -8,8 +8,8 @@
 ```bash
 node tests/weibo/run.js            # fixtures + 畸形 fuzz + corpus（如有）
 node tests/weibo/run.js --no-corpus
-node tests/weibo/run.js --script weibo_comment_clean_v32.js   # 指定被测脚本
-node tests/weibo/run.js --prev weibo_comment_clean_v31.js     # 指定 corpus 对比的上一版
+node tests/weibo/run.js --script weibo_comment_clean_v35.js   # 指定被测脚本
+node tests/weibo/run.js --prev weibo_comment_clean_v34.js     # 指定 corpus 对比的上一版
 ```
 
 默认被测脚本 = 仓库根目录版本号最高的 `weibo_comment_clean_v*.js`，对比版 = 次高版本。
