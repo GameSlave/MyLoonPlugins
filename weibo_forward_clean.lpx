@@ -2,10 +2,12 @@
 #!desc=随时随地刷纯粹的信息流。
 #!author=RuCu6[https://github.com/RuCu6], zmqcherish[https://github.com/zmqcherish], 𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
 #!icon=https://rucu6.pages.dev/Icons/app/weibo.png
-#!date=2026-12-27 07:24
+#!date=2026-12-27 17:15
 #!loon_version=3.5.1(983)
 
-# 修改说明：修改人 𝗕𝗘𝗔𝗥𝗖𝗨𝗕，修改日期 2026-12-27 07:24；原插件 2026-08-30 10:10。
+# 修改说明：修改人 𝗕𝗘𝗔𝗥𝗖𝗨𝗕，修改日期 2026-12-27 17:15；原插件 2026-08-30 10:10。
+# v36：发现页搜索框彻底去掉（finder 的 serviceConfig.searchBarContent.isDisable 置 1
+#   + 删 headerBack 各变体 searchBarStyle），余同 v35。
 # v35：新增 7 个开关（见 [Argument]），默认全开、效果与 v34 一致；关掉对应项恢复原样，
 #   方便微博改版时逐项排查。去广告/开屏/推广追踪不设开关，始终开启。
 #   注意：[Rule]/[Rewrite] 层拦截（如视频红包接口）不受开关影响。
@@ -110,9 +112,9 @@ request if ${url} ~= /^https:\/\/tqt\.weibo\.cn\/(?:api\/fortune\/decisionMaker|
 
 [Script]
 # 脚本规则已合并为 3 条（原 29 条按脚本并集正则，接口边界原样保留）：
-# v35 一条（信息流/超话/话题/转发/评论/关注/主页/详情/视频/搜索/未读等），
+# v36 一条（信息流/超话/话题/转发/评论/关注/主页/详情/视频/搜索/未读等），
 # rucu6 两条（api 域名一条 + 开屏 uve/vip 域名一条）。
-response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:statuses\/container_detail_forward\?|statuses\/container_timeline(?:_topic(?:page)?(?:_hot)?|_hot|_unread)?\?|cardlist(?:[?\/]|$)|(?:comments\/|statuses\/(?:comments_expand_child|container_detail_comment|container_detail_mix))|(?:container\/asyn|flowlist|flowpage)|profile\/(?:container_timeline|dealatt|me|statuses\/tab|userinfo)|users\/show\?|statuses\/container_detail\?|statuses\/repost_timeline|video\/(?:tiny_stream_mid_detail|flow_video_list|comment_half_screen|flow_stream|flow_stream_cache)\?|statuses\/(?:poor_net|longtext_show_batch)\?|remind\/unread_count\?|video\/home_channels\?|(?:search\/(?:container_timeline|finder)|searchall)\?)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v35.js", {${badge}, ${ai}, ${listen}, ${guess}, ${reward}, ${unread}, ${video}}) with tag="微博净化（信息流/评论/主页/视频/搜索等）", requires_body=true
+response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:statuses\/container_detail_forward\?|statuses\/container_timeline(?:_topic(?:page)?(?:_hot)?|_hot|_unread)?\?|cardlist(?:[?\/]|$)|(?:comments\/|statuses\/(?:comments_expand_child|container_detail_comment|container_detail_mix))|(?:container\/asyn|flowlist|flowpage)|profile\/(?:container_timeline|dealatt|me|statuses\/tab|userinfo)|users\/show\?|statuses\/container_detail\?|statuses\/repost_timeline|video\/(?:tiny_stream_mid_detail|flow_video_list|comment_half_screen|flow_stream|flow_stream_cache)\?|statuses\/(?:poor_net|longtext_show_batch)\?|remind\/unread_count\?|video\/home_channels\?|(?:search\/(?:container_timeline|finder)|searchall)\?)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_comment_clean_v36.js", {${badge}, ${ai}, ${listen}, ${guess}, ${reward}, ${unread}, ${video}}) with tag="微博净化（信息流/评论/主页/视频/搜索等）", requires_body=true
 response if ${url} ~= /^https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:(?:client\/publisher_list|push\/active)|groups\/allgroups\/v2\?|page(?:[?\/]|$)|friendships\/(?:create|destroy)|shproxy\/chaohua\/discovery\/searchactive\?|statuses\/unread_hot_timeline|statuses\/(?:extend|show)\?|video\/(?:full_screen_stream|tiny_stream_video_list)\?|!\/huati\/discovery_home_bottom_channels\?|direct_messages\/user_list\?|messageflow\/notice\?)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/rucu6_weibo.js") with tag="微博去广告（rucu6：推广/标签/消息/视频流等）", requires_body=true
 response if ${url} ~= /^(?:https:\/\/bootpreload\.uve\.weibo\.com\/v[12]\/ad\/preload|https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkad\.php|https:\/\/wbapp\.uve\.weibo\.com\/(?:preload\/get_ad|wbapplua\/wbpullad\.lua)|https:\/\/new\.vip\.weibo\.cn\/aj\/appicon\/list\?)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/rucu6_weibo.js") with tag="微博开屏广告与会员图标（rucu6）", requires_body=true
 
