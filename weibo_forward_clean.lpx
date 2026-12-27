@@ -1,11 +1,11 @@
 #!name=微博
 #!desc=随时随地刷纯粹的信息流。
 #!author=RuCu6[https://github.com/RuCu6], zmqcherish[https://github.com/zmqcherish], 𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
-#!icon=https://rucu6.pages.dev/Icons/app/weibo.png
-#!date=2026-12-27 17:22
+#!icon=https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_icon.png
+#!date=2026-12-28 06:52
 #!loon_version=3.5.1(983)
 
-# 修改说明：修改人 𝗕𝗘𝗔𝗥𝗖𝗨𝗕，修改日期 2026-12-27 17:22；原插件 2026-08-30 10:10。
+# 修改说明：修改人 𝗕𝗘𝗔𝗥𝗖𝗨𝗕，修改日期 2026-12-28 06:52；原插件 2026-08-30 10:10。
 # v36：发现页搜索框彻底去掉（finder 的 serviceConfig.searchBarContent.isDisable 置 1
 #   + 删 headerBack 各变体 searchBarStyle），余同 v35。
 # v35：新增 7 个开关（见 [Argument]），默认全开、效果与 v34 一致；关掉对应项恢复原样，
@@ -15,7 +15,8 @@
 #   [Rewrite] 原 23 条按域名族合并为 3 条（正则并集、边界不变，动作均为 reject_dict(200)）。
 #   [Script] 原 29 条按脚本合并为 3 条（正则并集、边界不变），仅 tag 改为总称。
 # 外部依赖已 vendor：rucu6_weibo.js（原 ifflagged/Romeo）已镜像到本仓库根目录，
-#   不再依赖任何第三方仓库，对方删库不影响本插件。
+#   插件图标 weibo_icon.png 亦自托管于本仓库，不再依赖任何第三方仓库/站点，
+#   对方删库不影响本插件。
 # 本仓库脚本负责：去广告、清会员皇冠/铁粉/博主标识（保留认证 V）、去评论/详情/信息流/视频/搜索页的
 #   AI 浮标与「问智搜」、「猜你想搜」、「听微博」、「解锁真爱粉徽章」，
 #   以及未读数营销红点、视频页频道/红包、推广追踪字段、会员标识（含用户主页 users/show）。
