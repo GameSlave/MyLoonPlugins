@@ -284,6 +284,202 @@
           }
         ]
       }
+    },
+    {
+      "name": "search/finder v36:搜索框禁用isDisable置1,headerBack各变体searchBarStyle删除,其他字段不动",
+      "url": "https://api.weibo.cn/2/search/finder",
+      "body": {
+        "channelInfo": {
+          "channelConfig": {
+            "searchbar_refresh_config": {
+              "interval": 60
+            }
+          },
+          "channels": [
+            {
+              "key": "discover_channel",
+              "serviceConfig": {
+                "searchBarContent": {
+                  "isDisable": 0,
+                  "keep": 1
+                },
+                "other": "x"
+              },
+              "theme": {
+                "squareSearchRefresh": 1
+              },
+              "payload": {
+                "loadedInfo": {
+                  "searchBarContent": [
+                    "词"
+                  ],
+                  "searchBarStyleInfo": {},
+                  "headerBack": {
+                    "channelStyleMap": {},
+                    "searchBarStyle": {
+                      "a": 1
+                    },
+                    "default": {
+                      "searchBarStyle": {
+                        "bg": "red"
+                      },
+                      "keep": "a"
+                    },
+                    "dark": {
+                      "searchBarStyle": {
+                        "bg": "black"
+                      },
+                      "keep": "b"
+                    }
+                  }
+                },
+                "items": [
+                  {
+                    "category": "cell",
+                    "data": {
+                      "id": 3
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "channelInfo.channels[0].serviceConfig.searchBarContent.isDisable",
+            "eq": 1
+          },
+          {
+            "path": "channelInfo.channels[0].serviceConfig.searchBarContent.keep",
+            "eq": 1
+          },
+          {
+            "path": "channelInfo.channels[0].serviceConfig.other",
+            "eq": "x"
+          },
+          {
+            "path": "channelInfo.channels[0].theme.squareSearchRefresh",
+            "eq": 1
+          },
+          {
+            "path": "channelInfo.channelConfig.searchbar_refresh_config.interval",
+            "eq": 60
+          },
+          {
+            "path": "channelInfo.channels[0].payload.loadedInfo.searchBarContent.length",
+            "eq": 0
+          },
+          {
+            "path": "channelInfo.channels[0].payload.loadedInfo.searchBarStyleInfo",
+            "absent": true
+          },
+          {
+            "path": "channelInfo.channels[0].payload.loadedInfo.headerBack.channelStyleMap",
+            "absent": true
+          },
+          {
+            "path": "channelInfo.channels[0].payload.loadedInfo.headerBack.searchBarStyle",
+            "absent": true
+          },
+          {
+            "path": "channelInfo.channels[0].payload.loadedInfo.headerBack.default.searchBarStyle",
+            "absent": true
+          },
+          {
+            "path": "channelInfo.channels[0].payload.loadedInfo.headerBack.default.keep",
+            "eq": "a"
+          },
+          {
+            "path": "channelInfo.channels[0].payload.loadedInfo.headerBack.dark.searchBarStyle",
+            "absent": true
+          },
+          {
+            "path": "channelInfo.channels[0].payload.loadedInfo.headerBack.dark.keep",
+            "eq": "b"
+          },
+          {
+            "path": "channelInfo.channels[0].payload.items.length",
+            "eq": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "search/finder v36:搜索框字段缺失不报错不新增结构,isDisable缺失时补1",
+      "url": "https://api.weibo.cn/2/search/finder",
+      "body": {
+        "channelInfo": {
+          "channels": [
+            {
+              "key": "band_channel",
+              "payload": {
+                "loadedInfo": {},
+                "items": []
+              }
+            },
+            {
+              "key": "trends_channel",
+              "serviceConfig": {},
+              "payload": {
+                "loadedInfo": {
+                  "headerBack": "x"
+                },
+                "items": []
+              }
+            },
+            {
+              "key": "discover_channel",
+              "serviceConfig": {
+                "searchBarContent": {
+                  "text": "搜微博"
+                }
+              },
+              "payload": {
+                "items": []
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "assertions": [
+          {
+            "path": "channelInfo.channels.length",
+            "eq": 3
+          },
+          {
+            "path": "channelInfo.channels[0].serviceConfig",
+            "absent": true
+          },
+          {
+            "path": "channelInfo.channels[0].payload.loadedInfo.searchBarContent",
+            "absent": true
+          },
+          {
+            "path": "channelInfo.channels[0].payload.loadedInfo.headerBack",
+            "absent": true
+          },
+          {
+            "path": "channelInfo.channels[1].serviceConfig.searchBarContent",
+            "absent": true
+          },
+          {
+            "path": "channelInfo.channels[1].payload.loadedInfo.headerBack",
+            "eq": "x"
+          },
+          {
+            "path": "channelInfo.channels[2].serviceConfig.searchBarContent.isDisable",
+            "eq": 1
+          },
+          {
+            "path": "channelInfo.channels[2].serviceConfig.searchBarContent.text",
+            "eq": "搜微博"
+          }
+        ]
+      }
     }
   ]
 }
