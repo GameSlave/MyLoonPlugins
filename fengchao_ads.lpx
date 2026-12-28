@@ -1,7 +1,7 @@
 #!name=微信小程序去广告
 #!desc=丰巢 + 顺丰速运+，取件寄件，清净无扰。
 #!author=𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
-#!date=2026-12-28 12:53
+#!date=2026-12-28 13:12
 #!loon_version=3.5.1(978)
 # 微信小程序去广告（丰巢激进版 + 顺丰速运+），2026-12-28 抓包确认：
 #   丰巢广告接口全在 webchatapp.fcbox.com；顺丰广告接口在
@@ -28,12 +28,14 @@ request if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/(?:fcboxactivityweb\/ap
 request if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/hs-portal\/wxApp\/(?:item\/|config\/page\/home\/)/i then reject_dict(200)
 
 # 顺丰速运+ 信息流广告与推荐：信息流广告位、微应用推荐
-request if ${url} ~= /^https:\/\/ucmp\.sf-express\.com\/proxy\/(?:operation-platform\/info-flow-adver\/(?:queryByPosition|queryWithCity)|signservice\/microApp\/recommend)(?:[/?#]|$)/i then reject_dict(200)
-# 顺丰速运+ 会员营销：广告列表、为你推荐、超值福利红包、互寄红包/优惠券、新人福利广告
-request if ${url} ~= /^https:\/\/mcs-mimp-web\.sf-express\.com\/mcs-mimp\/(?:integralPlanet\/getCxAdvertiseList|common(?:NoLogin)?Post\/~(?:memberSvip~(?:recommendForYou~queryRecommendList|superValueWelfare~packetList\/queryLimitPackets|homeMutualSend~(?:queryPacket|queryCouponStat))|memberActRulePlat~newExpressAdService~superWelfareRec[^/?#]*))(?:[/?#]|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/ucmp\.sf-express\.com\/proxy\/(?:operation-platform\/info-flow-adver\/(?:query|queryByPosition|queryWithCity)|signservice\/microApp\/recommend)(?:[/?#]|$)/i then reject_dict(200)
+# 顺丰速运+ 会员营销：广告列表、为你推荐、超值福利红包、超值券包、互寄红包/优惠券、新人福利广告
+request if ${url} ~= /^https:\/\/mcs-mimp-web\.sf-express\.com\/mcs-mimp\/(?:integralPlanet\/getCxAdvertiseList|common(?:NoLogin)?Post\/~(?:memberSvip~(?:recommendForYou~queryRecommendList|superValueWelfare~(?:packetList|queryLimitPackets)|sxjMemberH5Service~queryPlusPacket|homeMutualSend~(?:queryPacket|queryCouponStat))|memberActRulePlat~newExpressAdService~superWelfareRec[^/?#]*))(?:[/?#]|$)/i then reject_dict(200)
 
 [Script]
 response if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/api\/v2\/clientPage\/(?:getUserClientPageInfo|homeTabList)(?:[/?#]|$)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/fengchao_clean.js") with tag="丰巢去底栏会员直降/洗衣洗鞋", requires_body=true
+# 顺丰速运+ 首页模块净化：防御式移除 module-config 中超值券包/超值福利/生活服务项
+response if ${url} ~= /^https:\/\/[^/]*\.sf-express\.com\/(?:cx-wechat-query\/)?query\/module-config\/query(?:[/?#]|$)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/sf_clean.js") with tag="顺丰去超值券包/超值福利/生活服务", requires_body=true
 
 [MITM]
-hostname=webchatapp.fcbox.com, ucmp.sf-express.com, mcs-mimp-web.sf-express.com
+hostname=webchatapp.fcbox.com, ucmp.sf-express.com, mcs-mimp-web.sf-express.com, cx-wechat-query.sf-express.com
