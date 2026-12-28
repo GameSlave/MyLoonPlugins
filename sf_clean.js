@@ -3,6 +3,9 @@
 // 区块标题（积分商城/优惠福利等）不在数据里，是小程序静态分组，故按入口名 functionName 精确删除：
 //   首页标题词：超值券包 / 超值福利 / 生活服务
 //   我的标题词：积分商城 / 会员活动 / 省钱福利 / 优惠福利 / 其他服务 / 兑换专区
+// 抓包确认 module-config 结构：{obj:[{positionChannel,positionName,sceneList:[
+//   {sceneName,subjectContent,typeId,typeLabel,...}]}]}，首页 positionId=wxapp-index-2025-new，
+//   AI 入口 sceneName='AI智能体'、subjectContent='AI小丰'，按 sceneName 精确删除。
 //   我的入口名（精确匹配，防「设置」误伤「防诈设置」）：
 //     优惠福利：校园福利/顺丰礼品卡/企业合作/企业福利/家庭账户
 //     其他服务：签署记录/理赔中心/体验社区/丰小码/会话消息/反馈建议/错送件反馈/设置
@@ -18,11 +21,13 @@
     if (!body) return $done({});
     var obj = JSON.parse(body);
     var targets = ["超值券包", "超值福利", "生活服务",
-      "积分商城", "会员活动", "省钱福利", "优惠福利", "其他服务", "兑换专区"];
+      "积分商城", "会员活动", "省钱福利", "优惠福利", "其他服务", "兑换专区",
+      "AI小丰"];
     var exactTargets = ["校园福利", "顺丰礼品卡", "企业合作", "企业福利", "家庭账户",
       "签署记录", "理赔中心", "体验社区", "丰小码", "会话消息", "反馈建议",
-      "错送件反馈", "设置", "顺运年卡"];
-    var nameKeys = ["name", "title", "text", "moduleName", "tabText", "label", "functionName"];
+      "错送件反馈", "设置", "顺运年卡", "AI智能体"];
+    var nameKeys = ["name", "title", "text", "moduleName", "tabText", "label",
+      "functionName", "sceneName", "subjectContent"];
     var changed = false;
 
     function isTarget(item) {
