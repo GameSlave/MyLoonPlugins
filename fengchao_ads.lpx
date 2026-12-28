@@ -2,22 +2,28 @@
 #!desc=BEARCUB自用去广告大合集。
 #!icon=https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/fuck_ads_icon.png
 #!author=𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
-#!date=2026-12-28 14:54
+#!date=2026-12-28 15:43
 #!loon_version=3.5.1(978)
 # FUCK Ads（丰巢激进版 + 顺丰速运+），2026-12-28 抓包确认：
 #   丰巢广告接口全在 webchatapp.fcbox.com；顺丰广告接口在
 #   ucmp.sf-express.com 与 mcs-mimp-web.sf-express.com。
 # 文件名保留 fengchao_ads.lpx，已安装插件靠它更新。
 # 暂无自托管图标，故不写 #!icon（不外链第三方图标）。
-# [Rewrite] reject_dict(200) 返回 {}：营销/购物/弹窗接口前端取不到 data
+# # [Rewrite] reject_dict(200) 返回 {}：营销/购物/弹窗接口前端取不到 data
 #   即不渲染对应模块；若个别页面因此报错，关掉本插件即可恢复（或反馈后改脚本空结构）。
 # [Script] fengchao_clean.js：去底栏「会员直降」中间按钮（showMiddleTab=false），
 #   并防御式移除底栏配置中的「洗衣洗鞋」/「会员直降」tab 项（若写死在小程序包里则去不掉）。
 # 不拦：丰巢 jinGangFirst/jinGangSecond 金刚区功能入口、取件/寄件/订单/个人中心核心接口
-#   （post/*、send/*、base/*、member/*、storage/*、cabinet/* 等）、common.fcbox.com 静态资源；
+#   （post/*、send/*、base/*、member/*、storage/*、cabinet/* 等，cabinet/base/getCabinetAdvanceList 附近机柜卡片除外）、common.fcbox.com 静态资源；
 #   顺丰寄件/查件/订单/登录/会员基础信息（wxaccess、wxopen、microOrder、memberBaseInfo、
 #   personalInfo、queryUserInfo、ifLogin 等）、静态资源域名（ucmp-static/mcs-mimp-static/
 #   mcs-mimp-assets，素材随接口拦截自然消失）、ubs 埋点（最小面，默认不拦）。
+
+[Rule]
+# 丰巢广告/推荐域名（借 App 版 Fcbox.lpx）
+DOMAIN,dsp.fcbox.com,REJECT
+DOMAIN,ad.fcbox.com,REJECT
+DOMAIN,rtm.fcbox.com,REJECT
 
 [Rewrite]
 # 弹窗与营销入口：广告弹窗、营销入口/订单页提醒弹窗、等级弹窗、领券弹窗、会员续费引导
@@ -27,6 +33,11 @@ request if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/(?:vs-icleaner-server-w
 request if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/(?:fcboxactivityweb\/api\/v2\/clientPage\/(?:topImg|modulesAggregated|homePickUpCardMarketingAggregated|homeStorageTabModule|batchQueryClientPageConfigs|personalCenterPage)|commerce\/mobile\/appConfig\/getPositions)(?:[/?#]|$)/i then reject_dict(200)
 # 购物：秒杀/拼团/商品列表/会员价等商品接口与购物首页配置
 request if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/hs-portal\/wxApp\/(?:item\/|config\/page\/home\/)/i then reject_dict(200)
+
+# 丰巢借 App 版适配（抓包确认小程序域名下存在）：会员卡、满意度评价条、洗护弹窗/秒杀块、附近机柜卡片
+request if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/(?:member\/api\/v2\/personal\/center\/membershipCard|acs\/cemUserEvaluate\/getTriggerInfo|clothingcare\/h5\/(?:popup\/activity|discount\/activity\/querySecSkillActV2)|cabinet\/base\/getCabinetAdvanceList)(?:[/?#]|$)/i then reject_dict(200)
+# 取件 tab 会员横幅：只删 .data.top，保留其余取件数据
+response if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/post\/suggestion\/query(?:[/?#]|$)/i then response.json.jq(`.data.top = null`)
 
 # 顺丰速运+ 信息流广告与推荐：信息流广告位、微应用推荐
 request if ${url} ~= /^https:\/\/ucmp\.sf-express\.com\/proxy\/(?:operation-platform\/info-flow-adver\/(?:query|queryByPosition|queryWithCity)|signservice\/microApp\/recommend)(?:[/?#]|$)/i then reject_dict(200)
