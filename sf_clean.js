@@ -1,16 +1,18 @@
-// 顺丰速运+ 首页模块净化：防御式移除 module-config 中的营销模块/底栏 tab 项
-// 结构未知（抓包未读到 body），仅按名称字段精确包含删除三类：
-//   超值券包 / 超值福利 / 生活服务
-// 核心模块（寄快递/查快递/我的等）绝不整表清空；过滤后为空保留原数组；
+// 顺丰速运+ 首页/我的页面模块净化：防御式移除 module-config 与 userCentre 中的营销模块/底栏 tab 项
+// 结构未知（抓包未读到 body），仅按名称字段精确包含删除：
+//   首页：超值券包 / 超值福利 / 生活服务
+//   我的：积分商城 / 会员活动 / 省钱福利 / 优惠福利 / 其他服务 / 兑换专区
+// 核心模块（寄快递/查快递/我的/安全认证/实名认证等）绝不整表清空；过滤后为空保留原数组；
 // 任何异常原样放行，绝不卡页面。底栏 tab 若写死在小程序包里则去不掉。
 (function () {
   try {
     var url = ($request && $request.url) || "";
-    if (!/module-config\/query(?:[/?#]|$)/.test(url)) return $done({});
+    if (!/(?:module-config|userCentre)\/query(?:[/?#]|$)/.test(url)) return $done({});
     var body = $response && $response.body;
     if (!body) return $done({});
     var obj = JSON.parse(body);
-    var targets = ["超值券包", "超值福利", "生活服务"];
+    var targets = ["超值券包", "超值福利", "生活服务",
+      "积分商城", "会员活动", "省钱福利", "优惠福利", "其他服务", "兑换专区"];
     var nameKeys = ["name", "title", "text", "moduleName", "tabText", "label"];
     var changed = false;
 
