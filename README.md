@@ -24,7 +24,7 @@
 | --- | --- | --- |
 | **微博** `weibo_forward_clean.lpx` | 去广告、清会员与身份标识、清 AI 入口与营销红点，保留认证 V 与正文图片 | [一键安装](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Fweibo_forward_clean.lpx) · [备用](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Fweibo_forward_clean.lpx) |
 | **LOFTER** `lofter_ads.lpx` | 去开屏与信息流广告、摘「破次元」入口、精简「我的」页、修书城刷新报错 | [一键安装](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Flofter_ads.lpx) · [备用](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Flofter_ads.lpx) |
-| **FUCK Ads** `fengchao_ads.lpx` | BEARCUB自用去广告大合集。丰巢（激进版）+ 顺丰速运+：弹窗、首页营销模块、购物秒杀、信息流广告、会员营销全拦，取件寄件与金刚区入口保留 | [一键安装](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Ffengchao_ads.lpx) · [备用](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Ffengchao_ads.lpx) |
+| **FUCK Ads** `fengchao_ads.lpx` | BEARCUB自用去广告大合集。丰巢（激进版）+ 顺丰速运+ + 人人追剧：弹窗、首页营销模块、购物秒杀、信息流广告、会员营销全拦，取件寄件与金刚区入口保留 | [一键安装](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Ffengchao_ads.lpx) · [备用](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Ffengchao_ads.lpx) |
 | **网易云音乐** `wyy.lpx` | 去广告，自定义底部／顶部 Tab 与首页卡片，App 内带设置页 | [一键安装](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Fwyy.lpx) · [备用](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Fwyy.lpx) |
 | **Telegram 重定向** `telegram_to_nagram.lpx` | 把 t.me 等链接 302 到 `nagram://` 深链，始终由 Nagram 打开 | [一键安装](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Ftelegram_to_nagram.lpx) · [备用](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Ftelegram_to_nagram.lpx) |
 | **Muse 分流** `muse_proxy.lpx` | Muse 专用域名固定走代理策略（纯规则，无脚本无 MITM） | 手动导入 raw 地址 |
@@ -65,7 +65,7 @@ Raw 地址格式：`https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/ma
 
 ### FUCK Ads
 
-丰巢 + 顺丰速运+ 合并一个插件（文件名保留 `fengchao_ads.lpx`，已安装靠它更新）。丰巢：Rewrite 3 条拦 `webchatapp.fcbox.com` 的弹窗、首页/个人中心营销模块、广告位配置与购物（秒杀/拼团/商品）接口，另 1 条脚本去底栏「会员直降」中间按钮；金刚区功能入口与取件/寄件/订单/个人中心核心接口不拦。顺丰速运+：Rewrite 2 条拦 `ucmp.sf-express.com` 信息流广告/推荐与 `mcs-mimp-web.sf-express.com` 广告列表/会员营销（为你推荐、超值福利、互寄红包、新人福利）接口；寄件/查件/订单/登录/会员基础信息不拦。激进版：营销模块整块消失，个别页面可能留白；若页面报错，关掉插件即恢复。
+丰巢 + 顺丰速运+ + 人人追剧合并一个插件（文件名保留 `fengchao_ads.lpx`，已安装靠它更新）。丰巢：Rewrite 3 条拦 `webchatapp.fcbox.com` 的弹窗、首页/个人中心营销模块、广告位配置与购物（秒杀/拼团/商品）接口，另 1 条脚本去底栏「会员直降」中间按钮；金刚区功能入口与取件/寄件/订单/个人中心核心接口不拦。顺丰速运+：Rewrite 2 条拦 `ucmp.sf-express.com` 信息流广告/推荐与 `mcs-mimp-web.sf-express.com` 广告列表/会员营销（为你推荐、超值福利、互寄红包、新人福利）接口；寄件/查件/订单/登录/会员基础信息不拦。人人追剧：解锁会员权限脚本镜像自 Yuheng0101/X（`renren_zhui_ju.js` 原样不改），MITM `burst.hnaiz.com`。激进版：营销模块整块消失，个别页面可能留白；若页面报错，关掉插件即恢复。
 
 ### 网易云音乐
 

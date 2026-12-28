@@ -2,7 +2,7 @@
 #!desc=BEARCUB自用去广告大合集。
 #!icon=https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/fuck_ads_icon.png
 #!author=𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
-#!date=2026-12-28 13:55
+#!date=2026-12-28 14:54
 #!loon_version=3.5.1(978)
 # FUCK Ads（丰巢激进版 + 顺丰速运+），2026-12-28 抓包确认：
 #   丰巢广告接口全在 webchatapp.fcbox.com；顺丰广告接口在
@@ -42,5 +42,8 @@ response if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/api\
 #   区块标题静态，删完可能剩空壳）
 response if ${url} ~= /^https:\/\/ucmp\.sf-express\.com\/cx-wechat-query\/query\/(?:module-config|userCentre)\/query(?:[/?#]|$)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/sf_clean.js") with tag="顺丰去营销区块", requires_body=true
 
+# 人人追剧解锁会员权限（脚本镜像自 Yuheng0101/X，renren_zhui_ju.js 原样不改）
+response if ${url} ~= /^https?:\/\/burst\.hnaiz\.com\/represent\/(?:walk\/class|itself\/set|them\/media)(?:[/?#]|$)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/renren_zhui_ju.js") with tag="人人追剧解锁会员权限", requires_body=true, timeout=10
+
 [MITM]
-hostname=webchatapp.fcbox.com, ucmp.sf-express.com, mcs-mimp-web.sf-express.com, cx-wechat-query.sf-express.com
+hostname=webchatapp.fcbox.com, ucmp.sf-express.com, mcs-mimp-web.sf-express.com, cx-wechat-query.sf-express.com, burst.hnaiz.com
