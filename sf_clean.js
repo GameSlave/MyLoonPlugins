@@ -1,0 +1,55 @@
+// 顺丰速运+ 首页模块净化：防御式移除 module-config 中的营销模块/底栏 tab 项
+// 结构未知（抓包未读到 body），仅按名称字段精确包含删除三类：
+//   超值券包 / 超值福利 / 生活服务
+// 核心模块（寄快递/查快递/我的等）绝不整表清空；过滤后为空保留原数组；
+// 任何异常原样放行，绝不卡页面。底栏 tab 若写死在小程序包里则去不掉。
+(function () {
+  try {
+    var url = ($request && $request.url) || "";
+    if (!/module-config\/query(?:[/?#]|$)/.test(url)) return $done({});
+    var body = $response && $response.body;
+    if (!body) return $done({});
+    var obj = JSON.parse(body);
+    var targets = ["超值券包", "超值福利", "生活服务"];
+    var nameKeys = ["name", "title", "text", "moduleName", "tabText", "label"];
+    var changed = false;
+
+    function isTarget(item) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+      for (var i = 0; i < nameKeys.length; i++) {
+        var v = item[nameKeys[i]];
+        if (typeof v === "string") {
+          for (var j = 0; j < targets.length; j++) {
+            if (v.indexOf(targets[j]) !== -1) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function walk(node, depth) {
+      if (!node || typeof node !== "object" || depth > 12) return node;
+      if (Array.isArray(node)) {
+        var kept = [];
+        for (var i = 0; i < node.length; i++) {
+          if (isTarget(node[i])) { changed = true; continue; }
+          kept.push(walk(node[i], depth + 1));
+        }
+        // 过滤后为空保留原数组，防清空底栏/模块表
+        return kept.length === 0 && node.length > 0 ? node : kept;
+      }
+      for (var k in node) {
+        if (Object.prototype.hasOwnProperty.call(node, k)) {
+          node[k] = walk(node[k], depth + 1);
+        }
+      }
+      return node;
+    }
+
+    var out = walk(obj, 0);
+    if (!changed) return $done({});
+    return $done({ body: JSON.stringify(out) });
+  } catch (e) {
+    return $done({});
+  }
+})();
