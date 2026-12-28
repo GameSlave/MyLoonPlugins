@@ -1,9 +1,9 @@
-#!name=微信小程序去广告
-#!desc=丰巢 + 顺丰速运+，取件寄件，清净无扰。
+#!name=FUCK Ads
+#!desc=BEARCUB自用去广告
 #!author=𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
-#!date=2026-12-28 13:33
+#!date=2026-12-28 13:48
 #!loon_version=3.5.1(978)
-# 微信小程序去广告（丰巢激进版 + 顺丰速运+），2026-12-28 抓包确认：
+# FUCK Ads（丰巢激进版 + 顺丰速运+），2026-12-28 抓包确认：
 #   丰巢广告接口全在 webchatapp.fcbox.com；顺丰广告接口在
 #   ucmp.sf-express.com 与 mcs-mimp-web.sf-express.com。
 # 文件名保留 fengchao_ads.lpx，已安装插件靠它更新。
