@@ -1,16 +1,22 @@
-#!name=丰巢
-#!desc=取件寄件，清净无扰。
+#!name=微信小程序去广告
+#!desc=丰巢 + 顺丰速运+，取件寄件，清净无扰。
 #!author=𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
-#!date=2026-12-28 11:21
+#!date=2026-12-28 12:53
 #!loon_version=3.5.1(978)
-# 微信小程序「丰巢」去广告（激进版），2026-12-28 抓包确认广告接口全在 webchatapp.fcbox.com。
+# 微信小程序去广告（丰巢激进版 + 顺丰速运+），2026-12-28 抓包确认：
+#   丰巢广告接口全在 webchatapp.fcbox.com；顺丰广告接口在
+#   ucmp.sf-express.com 与 mcs-mimp-web.sf-express.com。
+# 文件名保留 fengchao_ads.lpx，已安装插件靠它更新。
 # 暂无自托管图标，故不写 #!icon（不外链第三方图标）。
 # [Rewrite] reject_dict(200) 返回 {}：营销/购物/弹窗接口前端取不到 data
 #   即不渲染对应模块；若个别页面因此报错，关掉本插件即可恢复（或反馈后改脚本空结构）。
 # [Script] fengchao_clean.js：去底栏「会员直降」中间按钮（showMiddleTab=false），
 #   并防御式移除底栏配置中的「洗衣洗鞋」/「会员直降」tab 项（若写死在小程序包里则去不掉）。
-# 不拦：jinGangFirst/jinGangSecond 金刚区功能入口、取件/寄件/订单/个人中心核心接口
-#   （post/*、send/*、base/*、member/*、storage/*、cabinet/* 等）、common.fcbox.com 静态资源。
+# 不拦：丰巢 jinGangFirst/jinGangSecond 金刚区功能入口、取件/寄件/订单/个人中心核心接口
+#   （post/*、send/*、base/*、member/*、storage/*、cabinet/* 等）、common.fcbox.com 静态资源；
+#   顺丰寄件/查件/订单/登录/会员基础信息（wxaccess、wxopen、microOrder、memberBaseInfo、
+#   personalInfo、queryUserInfo、ifLogin 等）、静态资源域名（ucmp-static/mcs-mimp-static/
+#   mcs-mimp-assets，素材随接口拦截自然消失）、ubs 埋点（最小面，默认不拦）。
 
 [Rewrite]
 # 弹窗与营销入口：广告弹窗、营销入口/订单页提醒弹窗、等级弹窗、领券弹窗、会员续费引导
@@ -21,8 +27,13 @@ request if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/(?:fcboxactivityweb\/ap
 # 购物：秒杀/拼团/商品列表/会员价等商品接口与购物首页配置
 request if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/hs-portal\/wxApp\/(?:item\/|config\/page\/home\/)/i then reject_dict(200)
 
+# 顺丰速运+ 信息流广告与推荐：信息流广告位、微应用推荐
+request if ${url} ~= /^https:\/\/ucmp\.sf-express\.com\/proxy\/(?:operation-platform\/info-flow-adver\/(?:queryByPosition|queryWithCity)|signservice\/microApp\/recommend)(?:[/?#]|$)/i then reject_dict(200)
+# 顺丰速运+ 会员营销：广告列表、为你推荐、超值福利红包、互寄红包/优惠券、新人福利广告
+request if ${url} ~= /^https:\/\/mcs-mimp-web\.sf-express\.com\/mcs-mimp\/(?:integralPlanet\/getCxAdvertiseList|common(?:NoLogin)?Post\/~(?:memberSvip~(?:recommendForYou~queryRecommendList|superValueWelfare~packetList\/queryLimitPackets|homeMutualSend~(?:queryPacket|queryCouponStat))|memberActRulePlat~newExpressAdService~superWelfareRec[^/?#]*))(?:[/?#]|$)/i then reject_dict(200)
+
 [Script]
 response if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/api\/v2\/clientPage\/(?:getUserClientPageInfo|homeTabList)(?:[/?#]|$)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/fengchao_clean.js") with tag="丰巢去底栏会员直降/洗衣洗鞋", requires_body=true
 
 [MITM]
-hostname=webchatapp.fcbox.com
+hostname=webchatapp.fcbox.com, ucmp.sf-express.com, mcs-mimp-web.sf-express.com
