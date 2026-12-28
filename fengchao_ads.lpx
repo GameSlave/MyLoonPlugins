@@ -1,7 +1,7 @@
 #!name=微信小程序去广告
 #!desc=丰巢 + 顺丰速运+，取件寄件，清净无扰。
 #!author=𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
-#!date=2026-12-28 13:19
+#!date=2026-12-28 13:28
 #!loon_version=3.5.1(978)
 # 微信小程序去广告（丰巢激进版 + 顺丰速运+），2026-12-28 抓包确认：
 #   丰巢广告接口全在 webchatapp.fcbox.com；顺丰广告接口在
@@ -36,9 +36,9 @@ request if ${url} ~= /^https:\/\/ucmp\.sf-express\.com\/proxy\/esgcempcore\/memb
 
 [Script]
 response if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/api\/v2\/clientPage\/(?:getUserClientPageInfo|homeTabList)(?:[/?#]|$)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/fengchao_clean.js") with tag="丰巢去底栏会员直降/洗衣洗鞋", requires_body=true
-# 顺丰速运+ 首页/我的页面模块净化：防御式移除 module-config/userCentre 中营销区块
-#   （超值券包/超值福利/生活服务 + 积分商城/会员活动/省钱福利/优惠福利/其他服务/兑换专区）
-response if ${url} ~= /^https:\/\/[^/]*\.sf-express\.com\/(?:cx-wechat-query\/)?query\/(?:module-config|userCentre)\/query(?:[/?#]|$)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/sf_clean.js") with tag="顺丰去营销区块", requires_body=true
+# 顺丰速运+ 首页/我的页面模块净化：防御式移除 module-config/userCentre 中营销区块与入口
+#   （标题词 + 我的页面入口名 functionName 精确删除；区块标题静态，删完可能剩空壳）
+response if ${url} ~= /^https:\/\/ucmp\.sf-express\.com\/cx-wechat-query\/query\/(?:module-config|userCentre)\/query(?:[/?#]|$)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/sf_clean.js") with tag="顺丰去营销区块", requires_body=true
 
 [MITM]
 hostname=webchatapp.fcbox.com, ucmp.sf-express.com, mcs-mimp-web.sf-express.com, cx-wechat-query.sf-express.com
