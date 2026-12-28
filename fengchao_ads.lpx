@@ -1,8 +1,8 @@
 #!name=FUCK Ads
-#!desc=BEARCUB自用去广告大合集
+#!desc=BEARCUB自用去广告大合集。
 #!icon=https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/fuck_ads_icon.png
 #!author=𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
-#!date=2026-12-28 13:50
+#!date=2026-12-28 13:55
 #!loon_version=3.5.1(978)
 # FUCK Ads（丰巢激进版 + 顺丰速运+），2026-12-28 抓包确认：
 #   丰巢广告接口全在 webchatapp.fcbox.com；顺丰广告接口在
