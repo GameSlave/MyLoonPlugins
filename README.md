@@ -6,7 +6,7 @@
 
 [![Loon](https://img.shields.io/badge/Loon-3.5.1%28978%29%2B-1f6feb?style=flat-square)](https://loon.com.cn)
 ![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20iPadOS%20%7C%20macOS-111111?style=flat-square&logo=apple&logoColor=white)
-![Plugins](https://img.shields.io/badge/Plugins-4-2ea44f?style=flat-square)
+![Plugins](https://img.shields.io/badge/Plugins-5-2ea44f?style=flat-square)
 
 [插件一览](#插件一览) · [安装](#安装) · [开发与测试](#开发与测试) · [仓库约定](#仓库约定)
 
@@ -14,7 +14,7 @@
 
 ---
 
-四个插件：**微博**、**LOFTER**、**网易云音乐**、**Telegram 重定向**，外加一份 Muse 分流规则。插件与脚本平铺在仓库根目录，脚本统一引用本仓库 raw 地址，不依赖第三方仓库，上游删库不影响使用。
+五个插件：**微博**、**LOFTER**、**丰巢**、**网易云音乐**、**Telegram 重定向**，外加一份 Muse 分流规则。插件与脚本平铺在仓库根目录，脚本统一引用本仓库 raw 地址，不依赖第三方仓库，上游删库不影响使用。
 
 > 非官方作品，仅覆盖本人实测可见的广告位与入口；客户端改版后可能失效。
 
@@ -24,6 +24,7 @@
 | --- | --- | --- |
 | **微博** `weibo_forward_clean.lpx` | 去广告、清会员与身份标识、清 AI 入口与营销红点，保留认证 V 与正文图片 | [一键安装](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Fweibo_forward_clean.lpx) · [备用](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Fweibo_forward_clean.lpx) |
 | **LOFTER** `lofter_ads.lpx` | 去开屏与信息流广告、摘「破次元」入口、精简「我的」页、修书城刷新报错 | [一键安装](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Flofter_ads.lpx) · [备用](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Flofter_ads.lpx) |
+| **丰巢** `fengchao_ads.lpx` | 微信小程序去广告（激进版）：弹窗、首页营销模块、购物秒杀全拦，取件寄件与金刚区入口保留 | [一键安装](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Ffengchao_ads.lpx) · [备用](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Ffengchao_ads.lpx) |
 | **网易云音乐** `wyy.lpx` | 去广告，自定义底部／顶部 Tab 与首页卡片，App 内带设置页 | [一键安装](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Fwyy.lpx) · [备用](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Fwyy.lpx) |
 | **Telegram 重定向** `telegram_to_nagram.lpx` | 把 t.me 等链接 302 到 `nagram://` 深链，始终由 Nagram 打开 | [一键安装](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Ftelegram_to_nagram.lpx) · [备用](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGameSlave%2FMyLoonPlugins%2Fmain%2Ftelegram_to_nagram.lpx) |
 | **Muse 分流** `muse_proxy.lpx` | Muse 专用域名固定走代理策略（纯规则，无脚本无 MITM） | 手动导入 raw 地址 |
@@ -38,7 +39,7 @@ Raw 地址格式：`https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/ma
 4. 杀掉 App 冷启动。LOFTER 首次冷启动若还有开屏，是本地素材缓存，第二次即消失。
 5. 没效果先看 Loon 日志是否命中——多半是 MITM 未生效，不是规则失效。
 
-> 四个插件均要求 Loon `3.5.1(978)` 以上（Telegram 重定向用了该版本起的新版 Rewrite 语法）。
+> 五个插件均要求 Loon `3.5.1(978)` 以上（Telegram 重定向用了该版本起的新版 Rewrite 语法）。
 
 ## 各插件说明
 
@@ -61,6 +62,10 @@ Raw 地址格式：`https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/ma
 2. 首页与「我的」页入口都由配置下发，按字段裁剪即可（「我的」19 → 5，白名单零命中时熔断放行，官方改名不删光）。
 3. 书城是会员商城 H5，会员卡片只能页面层隐藏。
 4. 书城刷新弹「网络错误」是前端在调已下线的接口，请求侧合成 `code=0` 响应解决。
+
+### 丰巢
+
+微信小程序版，纯 Rewrite 3 条（无脚本），`reject_dict(200)` 拦 `webchatapp.fcbox.com` 的弹窗、首页/个人中心营销模块、广告位配置与购物（秒杀/拼团/商品）接口。金刚区功能入口与取件/寄件/订单/个人中心核心接口不拦。激进版：营销模块整块消失，个别页面可能留白；若页面报错，关掉插件即恢复。
 
 ### 网易云音乐
 
