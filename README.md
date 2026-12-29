@@ -65,7 +65,7 @@ Raw 地址格式：`https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/ma
 
 ### FUCK Ads
 
-丰巢 + 顺丰速运+ + 人人追剧合并一个插件（文件名保留 `fengchao_ads.lpx`，已安装靠它更新）。丰巢：[Rule] 拦 dsp/ad/rtm.fcbox.com 广告域名，Rewrite 拦 `webchatapp.fcbox.com` 的弹窗、首页/个人中心营销模块、广告位配置与购物（秒杀/拼团/商品）接口，另借 App 版适配会员卡/满意度评价/洗护弹窗秒杀/附近机柜卡片与取件 tab 横幅（jq 只删 .data.top），1 条脚本去底栏「会员直降」中间按钮；金刚区功能入口与取件/寄件/订单/个人中心核心接口不拦。顺丰速运+：Rewrite 拦 `ucmp.sf-express.com` 信息流广告/推荐、AI 客服悬浮入口（cust-agent 家族）与 `mcs-mimp-web.sf-express.com` 广告列表/会员营销（为你推荐、超值福利、互寄红包、新人福利）接口；寄件/查件/订单/登录/会员基础信息不拦。人人追剧：解锁会员权限脚本镜像自 Yuheng0101/X（`renren_zhui_ju.js` 原样不改），MITM `burst.hnaiz.com`。激进版：营销模块整块消失，个别页面可能留白；若页面报错，关掉插件即恢复。
+丰巢 + 顺丰速运+ + 人人追剧合并一个插件（文件名保留 `fengchao_ads.lpx`，已安装靠它更新）。丰巢：[Rule] 拦 dsp/ad/rtm.fcbox.com 广告域名，Rewrite 拦 `webchatapp.fcbox.com` 的弹窗、首页/个人中心营销模块、广告位配置与购物（秒杀/拼团/商品）接口，另借 App 版适配会员卡/满意度评价/洗护弹窗秒杀/附近机柜卡片与取件 tab 横幅（jq 只删 .data.top），1 条脚本去底栏「会员直降」中间按钮；金刚区功能入口与取件/寄件/订单/个人中心核心接口不拦。顺丰速运+：Rewrite 拦 `ucmp.sf-express.com` 信息流广告/推荐与 `mcs-mimp-web.sf-express.com` 广告列表/会员营销（为你推荐、超值福利、互寄红包、新人福利）接口；寄件/查件/订单/登录/会员基础信息不拦。人人追剧：解锁会员权限脚本镜像自 Yuheng0101/X（`renren_zhui_ju.js` 原样不改），MITM `burst.hnaiz.com`。激进版：营销模块整块消失，个别页面可能留白；若页面报错，关掉插件即恢复。
 
 ### 网易云音乐
 
