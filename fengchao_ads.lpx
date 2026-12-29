@@ -2,7 +2,7 @@
 #!desc=BEARCUB自用去广告大合集。
 #!icon=https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/fuck_ads_icon.png
 #!author=𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
-#!date=2026-12-28 15:43
+#!date=2026-12-29 14:53
 #!loon_version=3.5.1(978)
 # FUCK Ads（丰巢激进版 + 顺丰速运+），2026-12-28 抓包确认：
 #   丰巢广告接口全在 webchatapp.fcbox.com；顺丰广告接口在
@@ -45,6 +45,9 @@ request if ${url} ~= /^https:\/\/ucmp\.sf-express\.com\/proxy\/(?:operation-plat
 request if ${url} ~= /^https:\/\/mcs-mimp-web\.sf-express\.com\/mcs-mimp\/(?:integralPlanet\/getCxAdvertiseList|common(?:NoLogin)?Post\/~(?:memberSvip~(?:recommendForYou~queryRecommendList|superValueWelfare~(?:packetList|queryLimitPackets)|sxjMemberH5Service~(?:queryPlusPacket|sxjBaseInfo)|homeMutualSend~(?:queryPacket|queryCouponStat))|memberActRulePlat~newExpressAdService~superWelfareRec[^/?#]*))(?:[/?#]|$)/i then reject_dict(200)
 # 顺丰速运+ 我的页面兑换专区商品（积分商城 goodsList）
 request if ${url} ~= /^https:\/\/ucmp\.sf-express\.com\/proxy\/esgcempcore\/memberGoods\/pointMallService\/goodsList(?:[/?#]|$)/i then reject_dict(200)
+# 顺丰速运+ AI 客服悬浮入口（「按住说话」）：拦 cust-agent 家族初始化/记录接口
+#   （agent/init、record/page，抓包确认首页请求；家族前缀拦截，含后续同族接口）
+request if ${url} ~= /^https:\/\/ucmp\.sf-express\.com\/proxy\/cust-agent\//i then reject_dict(200)
 
 [Script]
 response if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/api\/v2\/clientPage\/(?:getUserClientPageInfo|homeTabList)(?:[/?#]|$)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/fengchao_clean.js") with tag="丰巢去底栏会员直降/洗衣洗鞋", requires_body=true
