@@ -51,6 +51,7 @@ Raw 地址格式：`https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/ma
 - 会员标识：窄口径删 `mbtype`／`svip`／`badge*`／`icons` 等，昵称旁皇冠、铁粉标识消失；`level`／`tag`／`icon`／`credit` 不动，`verified_*` 保留（缺了红 V 会降黄 V）。
 - AI 入口与营销红点：「问智搜」浮标、猜你想搜、听微博、红包卡券红点清掉，真实未读保留。
 - 视频页频道只留「推荐」；识别不到推荐时整页不动。
+- 个人主页「状态」入口去掉（拦 social_status 接口）。
 
 当前主脚本 **v36**（7 个 argument 开关，默认全开；v36 起发现页搜索框彻底去掉）。回滚：把 `weibo_forward_clean.lpx` 中 1 处 `weibo_comment_clean_v36.js` 改回 `v35` 再更新插件。更旧版本已删除，需要时从 git 历史恢复。`rucu6_weibo.js` 为上游镜像，不本地改写。
 

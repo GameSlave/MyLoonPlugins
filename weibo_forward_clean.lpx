@@ -2,17 +2,18 @@
 #!desc=随时随地刷纯粹的信息流。
 #!author=RuCu6[https://github.com/RuCu6], zmqcherish[https://github.com/zmqcherish], 𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
 #!icon=https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/weibo_icon.png
-#!date=2026-12-28 06:52
+#!date=2026-12-30 18:54
 #!loon_version=3.5.1(983)
 
-# 修改说明：修改人 𝗕𝗘𝗔𝗥𝗖𝗨𝗕，修改日期 2026-12-28 06:52；原插件 2026-08-30 10:10。
+# 修改说明：修改人 𝗕𝗘𝗔𝗥𝗖𝗨𝗕，修改日期 2026-12-30 18:54；原插件 2026-08-30 10:10。
 # v36：发现页搜索框彻底去掉（finder 的 serviceConfig.searchBarContent.isDisable 置 1
 #   + 删 headerBack 各变体 searchBarStyle），余同 v35。
+# 个人主页「状态」入口：拦 pagecard/profile/wbox/social_status 接口（info/custom_info）。
 # v35：新增 7 个开关（见 [Argument]），默认全开、效果与 v34 一致；关掉对应项恢复原样，
 #   方便微博改版时逐项排查。去广告/开屏/推广追踪不设开关，始终开启。
 #   注意：[Rule]/[Rewrite] 层拦截（如视频红包接口）不受开关影响。
 # 规则构成：共 36 条（[Rule] 30 + [Rewrite] 3 + [Script] 3），脚本规则全部指向本仓库。
-#   [Rewrite] 原 23 条按域名族合并为 3 条（正则并集、边界不变，动作均为 reject_dict(200)）。
+#   [Rewrite] 原 24 条按域名族合并为 3 条（正则并集、边界不变，动作均为 reject_dict(200)）。
 #   [Script] 原 29 条按脚本合并为 3 条（正则并集、边界不变），仅 tag 改为总称。
 # 外部依赖已 vendor：rucu6_weibo.js（原 ifflagged/Romeo）已镜像到本仓库根目录，
 #   插件图标 weibo_icon.png 亦自托管于本仓库，不再依赖任何第三方仓库/站点，
@@ -73,10 +74,10 @@ URL-REGEX,^http:\/\/(?:[0-9]+\.){3}[0-9]+(?:\/v?\d+)?\/(?:sign_)?(?:(?:d|ss)[46]
 DOMAIN-SUFFIX, uve.weibo.com, DIRECT
 
 [Rewrite]
-# 重写规则已合并为 3 条（原 23 条全部 reject_dict(200)，按域名族并集正则，接口边界原样保留）：
-# api 域名 17 条（签到/红包/直播/广告/弹幕/投票/超话/发现/热搜/视频红包/任务金币等营销接口）、
+# 重写规则已合并为 3 条（原 24 条全部 reject_dict(200)，按域名族并集正则，接口边界原样保留）：
+# api 域名 18 条（签到/红包/直播/广告/弹幕/投票/超话/发现/热搜/视频红包/任务金币/主页状态等接口）、
 # uve 开屏监播 2 条、其余 4 条（长文章推广/AI 智搜预载/tqt 激励采集）。
-request if ${url} ~= /^(?:https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:ug\/(?:checkin\/(?:list|stream)|read\/redpacket\/config)|push\/(?:daily|info))|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/!\/live\/media_homelist\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:ad\/[\w\/]*|statuses\/friends\/bubble)|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:comments\/bullet_screens|photo\/info)\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/(?:container_positive|push_info)|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:vote\/get_vote_detail|video\/vote\/cardinfo)\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/!\/chaohua\/discovery\/home_bottom\/switch\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/!\/(?:huati\/(?:discovery_home_bottom_getdotinfo|mobile_discovery_searchchange)|wbox\/\w+\/(?:home_bottom_modal|interest_category|home_bottom_toast))|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/search\/(?:container_discover|finder_nav_polling)\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/hot\/hours_spotlight\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/video\/redpacket\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/!\/(?:search\/finder_nav_polling|sug\/list\/finderchange|was\/finder\/searchbarchange)\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:account\/recommend_interesttags|profile\/recommend_popuser)|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/video\/tiny_video_info_show\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/!\/multimedia\/video\/red_package\/[\w\/]*|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/!\/(?:task\/[\w\/]*|ug\/(?:checkin|task|gold|coin|incentive|welfare)\/[\w\/]*)|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/checkin\/(?:add|show|list|stream|popup|task|reward|info))/i then reject_dict(200)
+request if ${url} ~= /^(?:https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:ug\/(?:checkin\/(?:list|stream)|read\/redpacket\/config)|push\/(?:daily|info))|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/!\/live\/media_homelist\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:ad\/[\w\/]*|statuses\/friends\/bubble)|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:comments\/bullet_screens|photo\/info)\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/(?:container_positive|push_info)|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:vote\/get_vote_detail|video\/vote\/cardinfo)\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/!\/chaohua\/discovery\/home_bottom\/switch\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/!\/(?:huati\/(?:discovery_home_bottom_getdotinfo|mobile_discovery_searchchange)|wbox\/\w+\/(?:home_bottom_modal|interest_category|home_bottom_toast))|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/search\/(?:container_discover|finder_nav_polling)\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/hot\/hours_spotlight\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/video\/redpacket\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/!\/(?:search\/finder_nav_polling|sug\/list\/finderchange|was\/finder\/searchbarchange)\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:account\/recommend_interesttags|profile\/recommend_popuser)|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/video\/tiny_video_info_show\?|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/!\/multimedia\/video\/red_package\/[\w\/]*|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/!\/(?:task\/[\w\/]*|ug\/(?:checkin|task|gold|coin|incentive|welfare)\/[\w\/]*)|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/checkin\/(?:add|show|list|stream|popup|task|reward|info)|https:\/\/m?api\.weibo\.c(?:n|om)\/2\/pagecard\/profile\/wbox\/social_status\/(?:info|custom_info)(?:[\/?#]|$))/i then reject_dict(200)
 request if ${url} ~= /^(?:https:\/\/bootrealtime\.uve\.weibo\.com\/v\d+\/ad\/realtime|https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/(?:get-lbs-cell-info\.php|sdkconfig\.php))/i then reject_dict(200)
 request if ${url} ~= /^(?:https:\/\/card\.weibo\.com\/article\/m\/aj\/(?:reward|uvead)|https:\/\/weibo\.com\/ttarticle\/x\/m\/aj\/(?:reward|uvead)|https:\/\/ai\.s\.weibo\.com\/api\/chat\/pm\/preload\.json|https:\/\/tqt\.weibo\.cn\/(?:api\/fortune\/decisionMaker|data\/collect\.php|sdk\/v\d+\/conf))/i then reject_dict(200)
 
