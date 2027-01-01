@@ -2,9 +2,9 @@
 #!desc=BEARCUB自用去广告大合集。
 #!icon=https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/fuck_ads_icon.png
 #!author=𝗕𝗘𝗔𝗥𝗖𝗨𝗕[https://github.com/GameSlave]
-#!date=2026-12-31 23:15
+#!date=2027-01-01 21:02
 #!loon_version=3.5.1(978)
-# FUCK Ads（丰巢激进版 + 顺丰速运+ + 人人追剧 + Google 搜索重定向 + 美图秀秀去广告），2026-12-28 抓包确认：
+# FUCK Ads（丰巢激进版 + 顺丰速运+ + 人人追剧 + Google 搜索重定向 + 美图秀秀去广告 + Pinterest 去广告），2026-12-28 抓包确认：
 #   丰巢广告接口全在 webchatapp.fcbox.com；顺丰广告接口在
 #   ucmp.sf-express.com 与 mcs-mimp-web.sf-express.com。
 # 文件名保留 fengchao_ads.lpx，已安装插件靠它更新。
@@ -54,6 +54,10 @@ request if ${url} ~= /^https?:\/\/(ditu|maps).google\.cn/i then redirect(307, "h
 # 美图秀秀去广告（可莉）：删海报初始化接口的 data.vip
 response if ${url} ~= /^https:\/\/api\.posters\.meitu\.com\/common\/init\.json/i then response.json.delete("data.vip")
 
+# Pinterest 去广告（可莉）：首页信息流与相关推荐过滤 promoted 项
+response if ${url} ~= /^https:\/\/api\.pinterest\.com\/v\d\/feeds\/home\/\?/i then response.json.jq(".data |= map(select(.is_promoted == false or .is_promoted == \"false\"))")
+response if ${url} ~= /^https:\/\/api\.pinterest\.com\/v\d\/pins\/\d+\/related\/modules\/\?/i then response.json.jq(".data |= map(select(.is_promoted == false or .is_promoted == \"false\"))")
+
 [Script]
 response if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/api\/v2\/clientPage\/(?:getUserClientPageInfo|homeTabList)(?:[/?#]|$)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/fengchao_clean.js") with tag="丰巢去底栏会员直降/洗衣洗鞋", requires_body=true
 # 顺丰速运+ 首页/我的页面模块净化：防御式移除 module-config/userCentre 中营销区块与入口
@@ -65,4 +69,4 @@ response if ${url} ~= /^https:\/\/ucmp\.sf-express\.com\/cx-wechat-query\/query\
 response if ${url} ~= /^https?:\/\/burst\.hnaiz\.com\/represent\/(?:walk\/class|itself\/set|them\/media)(?:[/?#]|$)/i then script("https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/renren_zhui_ju.js") with tag="人人追剧解锁会员权限", requires_body=true, timeout=10
 
 [MITM]
-hostname=webchatapp.fcbox.com, ucmp.sf-express.com, mcs-mimp-web.sf-express.com, burst.hnaiz.com, www.google.cn, api.posters.meitu.com
+hostname=webchatapp.fcbox.com, ucmp.sf-express.com, mcs-mimp-web.sf-express.com, burst.hnaiz.com, www.google.cn, api.posters.meitu.com, api.pinterest.com
