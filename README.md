@@ -4,7 +4,7 @@
 
 **个人自用的 [Loon](https://loon.com.cn) 插件集合**
 
-[![Loon](https://img.shields.io/badge/Loon-3.5.1%28978%29%2B-1f6feb?style=flat-square)](https://loon.com.cn)
+[![Loon](https://img.shields.io/badge/Loon-3.5.1%28983%29%2B-1f6feb?style=flat-square)](https://loon.com.cn)
 ![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20iPadOS%20%7C%20macOS-111111?style=flat-square&logo=apple&logoColor=white)
 ![Plugins](https://img.shields.io/badge/Plugins-5-2ea44f?style=flat-square)
 
@@ -31,6 +31,8 @@
 
 Raw 地址格式：`https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/main/<文件名>`
 
+Muse 另附 `muse_proxy.list`：同为 Loon 规则语法，含已注释的可选 Meta 系域名，在「配置 → 规则 → `+` → 从 URL 添加」中使用，策略列 `Proxy` 改成自己的策略组名。
+
 ## 安装
 
 1. 点上方「一键安装」唤起 Loon 导入；不识别 `loon://` 时用备用链接，或复制 raw 地址在 Loon → 配置 → 插件 → `+` → 从 URL 安装。
@@ -39,13 +41,13 @@ Raw 地址格式：`https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/ma
 4. 杀掉 App 冷启动。LOFTER 首次冷启动若还有开屏，是本地素材缓存，第二次即消失。
 5. 没效果先看 Loon 日志是否命中——多半是 MITM 未生效，不是规则失效。
 
-> 五个插件均要求 Loon `3.5.1(978)` 以上（Telegram 重定向用了该版本起的新版 Rewrite 语法）。
+> 微博要求 Loon `3.5.1(983)` 以上（`#!loon_version=3.5.1(983)`）；其余插件要求 `3.5.1(978)` 以上（Telegram 重定向用了该版本起的新版 Rewrite 语法）。
 
 ## 各插件说明
 
 ### 微博
 
-基于 [RuCu6](https://github.com/RuCu6) 的插件修改，82 条规则（拦截 30 + 请求改写 23 + 脚本 29）。
+基于 [RuCu6](https://github.com/RuCu6) 的插件修改，36 条规则（域名拦截 29 + 放行 1 + 请求改写 3 + 脚本 3，后两类已按域名族／脚本合并为并集正则），另有 7 项参数开关（`[Argument]`，默认全开）。
 
 - 广告：开屏、信息流、评论、转发、详情、超话、搜索、视频、消息页全覆盖，追踪字段一并清掉。
 - 会员标识：窄口径删 `mbtype`／`svip`／`badge*`／`icons` 等，昵称旁皇冠、铁粉标识消失；`level`／`tag`／`icon`／`credit` 不动，`verified_*` 保留（缺了红 V 会降黄 V）。
@@ -75,16 +77,20 @@ Raw 地址格式：`https://raw.githubusercontent.com/GameSlave/MyLoonPlugins/ma
 
 24 条请求重定向规则，无脚本。`t.me`／`telegram.me`／`telegram.dog`（含 `www.`）的用户名、帖子、邀请、私有频道、贴纸包、分享等链接全部 302 到 `nagram://` 深链，永不转交官方 Telegram。注意：装了官方 Telegram 时 Universal Links 可能抢先拉起官方客户端，Loon 拦不到；未装 Nagram 时链接不会回退网页。
 
+### Muse 分流
+
+给 Muse（Muse from Meta）的专用域名固定走代理策略：`muse.ai`、`metaaivm.com`、`metaaiusercontent.com`、`meta.ai` 四条 `DOMAIN-SUFFIX`，纯规则、无脚本、无 MITM。`muse_proxy.lpx` 为插件本体；`muse_proxy.list` 为 Loon 规则列表格式，附已注释的可选 Meta 系域名（按需取消注释）。
+
 ## 开发与测试
 
 零依赖 Node 回归测试，改脚本先跑再发版：
 
 ```bash
-node tests/weibo/run.js    # 微博：35 例样本 + 336 例 fuzz，509 条断言
-node tests/lofter/run.js   # LOFTER：熔断/fail-open + 正则命中验证，43 项
+node tests/weibo/run.js    # 微博：37 例样本 + 12 例开关 + 336 例 fuzz，561 条断言，51 项通过
+node tests/lofter/run.js   # LOFTER：熔断/fail-open + 正则命中验证，43 项通过
 ```
 
-微博真实抓包可投放进 `tests/weibo/corpus/`（已 gitignore，不入库），runner 自动复跑并输出与上一版的 diff。
+微博真实抓包可投放进 `tests/weibo/corpus/`（已 gitignore，不入库），runner 自动复跑并输出与上一版的 diff。样本格式与发版流程见 `tests/weibo/README.md`。
 
 ## 仓库约定
 
@@ -92,7 +98,7 @@ node tests/lofter/run.js   # LOFTER：熔断/fail-open + 正则命中验证，43
 - 改脚本换带版本号的新文件名（避远程缓存），`lpx` 同步改引用；**先传新脚本，再切 lpx**。
 - `#!date` 精确到分，如 `2026-12-22 09:07`。
 - 第三方镜像文件（`rucu6_weibo.js`、`wyy.lpx`、`wyyad.js`）保持原样，不本地改写。
-- 文件统一 LF 换行。
+- 文件统一 LF 换行，`.gitattributes` 已固定 `eol=lf`。
 
 ## 致谢
 
